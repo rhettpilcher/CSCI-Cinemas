@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Login | CSCI Cinemas</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/dark-theme.css">
+  <link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+  <!-- Main Content -->
+  <main class="flex-grow px-6 py-8">
+    <!-- Log In Page -->
+    <div class="max-w-md mx-auto mt-20 space-y-6 panel p-8 rounded-lg shadow">
+      <!-- Page title -->
+      <p class="text-lg font-semibold text-center">Log In</p>
+      <div th:if="${isRetry}" class="text-sm text-center" style="color: var(--accent)">Incorrect username or password
+      </div>
+      <div th:if="${isDisabled}" class="text-sm text-center" style="color: var(--accent)">Your account is suspended or
+        deleted
+      </div>
+      <form th:action="@{/api/account/login}" method="post" class="space-y-4">
+        <!-- Email input -->
+        <div>
+          <label for="email" class="block mb-1 text-sm font-medium">Email</label>
+          <input maxlength="64" id="email" type="email" name="email" placeholder="Email" autofocus class="w-full rounded-lg px-3 py-2"
+            required />
+        </div>
+
+        <!-- Password input -->
+        <div>
+          <label for="password" class="block mb-1 text-sm font-medium">Password</label>
+          <input maxlength="64" id="password" type="password" name="password" placeholder="Password"
+            class="w-full rounded-lg px-3 py-2" required />
+        </div>
+
+        <!-- Remember me checkbox -->
+        <div class="flex items-center gap-2">
+          <input id="remember-me" type="checkbox" name="remember-me" />
+          <label for="remember-me" class="text-sm">Stay Signed In</label>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="w-full px-6 py-3 btn rounded-lg">Log In</button>
+      </form>
+
+      <p class="text-center">Don't have an account? <a class="underline" th:href="@{/account/create}"
+          style="color: var(--accent)">Create an
+          Account</a></p>
+      <p class="text-center">Forgot your password? <a class="underline" th:href="@{/account/reset-password}"
+          style="color: var(--accent)">Reset Password</a></p>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{web/fragments/footer :: footer}"></div>
+
+</body>
+
+</html>

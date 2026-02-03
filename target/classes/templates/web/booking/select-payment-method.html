@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Select Booking Payment Method | CSCI Cinemas</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="/css/dark-theme.css">
+	<link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+	<!-- Navbar -->
+	<div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+	<main class="flex-grow px-6 py-8 max-w-3xl mx-auto">
+
+		<!-- Top bar -->
+		<div class="flex items-center gap-4 mb-6">
+			<a th:href="@{/booking/pending(showingId=${orderDetails.booking.showing.id})}"
+				class="btn-danger rounded-lg px-2 py-1">←</a>
+			<h2 class="text-xl font-semibold">Payment</h2>
+		</div>
+
+		<!-- Toggle buttons for payment option -->
+		<div class="flex gap-4 mb-6">
+			<a th:href="@{/booking/select-payment-method(view='saved')}"
+				th:classappend="${view == 'saved'} ? ' btn-active' : ''"
+				th:if="${user.paymentMethods != null and #lists.size(user.paymentMethods) > 0}"
+				class="px-4 py-2 rounded-lg btn">Use Saved Card</a>
+
+			<a th:href="@{/booking/select-payment-method(view='new')}"
+				th:classappend="${view == 'new'} ? ' btn-active' : ''" class="px-4 py-2 rounded-lg btn">Use Another
+				Card</a>
+		</div>
+
+		<div class="panel-inner rounded-lg shadow p-4 text-sm mb-4">
+			<h4 class="font-semibold mb-2">Order Summary</h4>
+
+			<div th:if="${orderDetails.numChildTickets > 0}" class="flex justify-between">
+				<span>Child × <span th:text="${orderDetails.numChildTickets}">0</span> @ $<span
+						th:text="${#numbers.formatDecimal((orderDetails.numChildTickets > 0 ? (orderDetails.getChildTotal / orderDetails.numChildTickets) : 0.00), 1, 2)}">0.00</span></span>
+				<span>$<span th:text="${#numbers.formatDecimal(orderDetails.getChildTotal, 1, 2)}">0.00</span></span>
+			</div>
+			<div th:if="${orderDetails.numAdultTickets > 0}" class="flex justify-between">
+				<span>Adult × <span th:text="${orderDetails.numAdultTickets}">0</span> @ $<span
+						th:text="${#numbers.formatDecimal((orderDetails.numAdultTickets > 0 ? (orderDetails.getAdultTotal / orderDetails.numAdultTickets) : 0.00), 1, 2)}">0.00</span></span>
+				<span>$<span th:text="${#numbers.formatDecimal(orderDetails.getAdultTotal, 1, 2)}">0.00</span></span>
+			</div>
+			<div th:if="${orderDetails.numSeniorTickets > 0}" class="flex justify-between">
+				<span>Senior × <span th:text="${orderDetails.numSeniorTickets}">0</span> @ $<span
+						th:text="${#numbers.formatDecimal((orderDetails.numSeniorTickets > 0 ? (orderDetails.getSeniorTotal / orderDetails.numSeniorTickets) : 0.00), 1, 2)}">0.00</span></span>
+				<span>$<span th:text="${#numbers.formatDecimal(orderDetails.getSeniorTotal, 1, 2)}">0.00</span></span>
+			</div>
+
+			<div class="flex justify-between border-t pt-2 font-medium"
+				th:if="${orderDetails.booking != null and orderDetails.booking.wasPromotionUsed()}">
+				<span>Subtotal (Before Discount)</span>
+				<span>$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getSubTotalPreDiscount, 1, 2)}">0.00</span></span>
+			</div>
+
+			<div class="flex justify-between text-green-600"
+				th:if="${orderDetails.booking != null and orderDetails.booking.wasPromotionUsed()}">
+				<span>Promotion</span>
+				<span>−$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getPromoDeduction, 1, 2)}">0.00</span></span>
+			</div>
+
+			<div class="flex justify-between border-t pt-1 font-medium">
+				<span>Subtotal</span>
+				<span>$<span th:text="${#numbers.formatDecimal(orderDetails.getSubTotal, 1, 2)}">0.00</span></span>
+			</div>
+
+			<div class="flex justify-between">
+				<span>Tax (<span
+						th:text="${#numbers.formatDecimal(orderDetails.getTaxPercent * 100, 0, 2)}">0</span>%)</span>
+				<span>$<span th:text="${#numbers.formatDecimal(orderDetails.getTaxAmount, 1, 2)}">0.00</span></span>
+			</div>
+
+			<div class="flex justify-between">
+				<span>Service Fee (<span
+						th:text="${#numbers.formatDecimal(orderDetails.getServiceFeePercent * 100, 0, 2)}">0</span>%)</span>
+				<span>$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getServiceFeeAmount, 1, 2)}">0.00</span></span>
+			</div>
+
+			<div class="flex justify-between font-semibold border-t pt-2">
+				<span>Total</span>
+				<span>$<span th:text="${#numbers.formatDecimal(orderDetails.getTotal, 1, 2)}">0.00</span></span>
+			</div>
+		</div>
+
+		<!-- Saved Card View -->
+		<div th:if="${view == 'saved'}" class="panel rounded-lg shadow p-6 space-y-4">
+			<h3 class="text-lg font-semibold mb-2">Select a Saved Card</h3>
+
+			<form th:action="@{/api/booking/new(existingCard=true)}" th:object="${orderDetails}" method="get"
+				class="space-y-3">
+				<input hidden value="true" name="existingCard">
+
+				<!-- Saved payment methods -->
+				<div class="space-y-2">
+					<label class="flex items-center gap-2" th:each="pm : ${user.paymentMethods}">
+						<input type="radio" th:field="*{booking.paymentMethod.id}" th:value="${pm.id}" class="h-4 w-4"
+							required>
+						<span class="text-sm">
+							<span th:text="${pm.type.toString()}">Credit</span> Card ending in
+							<span th:text="${pm.getLastFourDigits()}">1234</span>
+							(<span th:text="${pm.getFormattedExpirationDate()}">10/25</span>)
+						</span>
+					</label>
+				</div>
+
+				<div class="flex justify-center">
+					<button type="submit" class="px-8 py-3 btn rounded-lg">
+						Confirm Payment
+					</button>
+				</div>
+			</form>
+		</div>
+
+		<!-- New Card View -->
+		<div th:if="${view == 'new'}" class="panel rounded-lg shadow p-6 space-y-4">
+			<h3 class="text-lg font-semibold mb-2">Use Another Card</h3>
+
+			<form id="newCardForm" th:action="@{/api/booking/new(existingCard=false)}" th:object="${orderDetails}"
+				method="get" class="space-y-4">
+				<!-- Card Type & Number -->
+				<div class="grid sm:grid-cols-2 gap-3">
+					<div class="space-y-1">
+						<label for="cType" class="font-medium text-sm">Card Type<span
+								style="color: var(--accent)">*</span></label>
+						<select th:field="*{booking.paymentMethod.type}" id="cType" name="type"
+							class="w-full rounded-lg px-3 py-2 dropdown" required>
+							<option value="" disabled selected hidden>Card Type</option>
+							<option value="DEBIT">Debit</option>
+							<option value="CREDIT">Credit</option>
+						</select>
+					</div>
+					<div class="space-y-1">
+						<label for="cNum" class="font-medium text-sm">Card Number<span
+								style="color: var(--accent)">*</span></label>
+						<input id="cNum" th:field="*{booking.paymentMethod.number}" type="text" name="cNum"
+							placeholder="1234 5678 9012 3456" class="w-full rounded-lg px-3 py-2" required />
+					</div>
+				</div>
+
+				<!-- Expiration -->
+				<div class="grid sm:grid-cols-2 gap-3">
+					<div class="space-y-1">
+						<label for="cExpMonth" class="font-medium text-sm">Exp Month (MM)<span
+								style="color: var(--accent)">*</span></label>
+						<input id="cExpMonth" th:field="*{booking.paymentMethod.expirationMonth}" type="number"
+							name="cExpMonth" min="1" max="12" placeholder="MM" class="w-full rounded-lg px-3 py-2"
+							required />
+					</div>
+					<div class="space-y-1">
+						<label for="cExpYear" class="font-medium text-sm">Exp Year (YYYY)<span
+								style="color: var(--accent)">*</span></label>
+						<input id="cExpYear" th:field="*{booking.paymentMethod.expirationYear}" type="number"
+							name="cExpYear" min="2025" placeholder="YYYY" class="w-full rounded-lg px-3 py-2"
+							required />
+					</div>
+				</div>
+
+				<!-- Billing address -->
+				<div class="space-y-2">
+					<label class="font-medium">Billing Address</label>
+					<label for="cLine1" class="block mb-1 text-sm font-medium">Address Line 1<span
+							style="color: var(--accent)">*</span></label>
+					<input id="cLine1" th:field="*{booking.paymentMethod.billingAddress.addressLine1}" type="text"
+						name="cLine1" placeholder="Address Line 1" class="w-full rounded-lg px-3 py-2" required />
+					<label for="cLine2" class="block mb-1 text-sm font-medium">Address Line 2</label>
+					<input id="cLine2" th:field="*{booking.paymentMethod.billingAddress.addressLine2}" type="text"
+						name="cLine2" placeholder="Address Line 2 (optional)" class="w-full rounded-lg px-3 py-2" />
+					<div class="flex gap-2 mt-1">
+						<div class="flex flex-col">
+							<label for="cCity" class="block mb-1 text-sm font-medium">City<span
+									style="color: var(--accent)">*</span></label>
+							<input th:field="*{booking.paymentMethod.billingAddress.city}" type="text" name="cCity"
+								id="cCity" placeholder="City" class="flex-[2] rounded-lg px-3 py-2" required />
+						</div>
+						<div class="flex flex-col">
+							<label for="cState" class="block mb-1 text-sm font-medium">State<span
+									style="color: var(--accent)">*</span></label>
+							<select id="cState" th:field="*{booking.paymentMethod.billingAddress.state}" name="cState"
+								class="flex-[1] rounded-lg px-3 py-2" required>
+								<option value="">State...</option>
+								<option value="Alabama">Alabama</option>
+								<option value="Alaska">Alaska</option>
+								<option value="Arizona">Arizona</option>
+								<option value="Arkansas">Arkansas</option>
+								<option value="California">California</option>
+								<option value="Colorado">Colorado</option>
+								<option value="Connecticut">Connecticut</option>
+								<option value="Delaware">Delaware</option>
+								<option value="Florida">Florida</option>
+								<option value="Georgia">Georgia</option>
+								<option value="Hawaii">Hawaii</option>
+								<option value="Idaho">Idaho</option>
+								<option value="Illinois">Illinois</option>
+								<option value="Indiana">Indiana</option>
+								<option value="Iowa">Iowa</option>
+								<option value="Kansas">Kansas</option>
+								<option value="Kentucky">Kentucky</option>
+								<option value="Louisiana">Louisiana</option>
+								<option value="Maine">Maine</option>
+								<option value="Maryland">Maryland</option>
+								<option value="Massachusetts">Massachusetts</option>
+								<option value="Michigan">Michigan</option>
+								<option value="Minnesota">Minnesota</option>
+								<option value="Mississippi">Mississippi</option>
+								<option value="Missouri">Missouri</option>
+								<option value="Montana">Montana</option>
+								<option value="Nebraska">Nebraska</option>
+								<option value="Nevada">Nevada</option>
+								<option value="New Hampshire">New Hampshire</option>
+								<option value="New Jersey">New Jersey</option>
+								<option value="New Mexico">New Mexico</option>
+								<option value="New York">New York</option>
+								<option value="North Carolina">North Carolina</option>
+								<option value="North Dakota">North Dakota</option>
+								<option value="Ohio">Ohio</option>
+								<option value="Oklahoma">Oklahoma</option>
+								<option value="Oregon">Oregon</option>
+								<option value="Pennsylvania">Pennsylvania</option>
+								<option value="Rhode Island">Rhode Island</option>
+								<option value="South Carolina">South Carolina</option>
+								<option value="South Dakota">South Dakota</option>
+								<option value="Tennessee">Tennessee</option>
+								<option value="Texas">Texas</option>
+								<option value="Utah">Utah</option>
+								<option value="Vermont">Vermont</option>
+								<option value="Virginia">Virginia</option>
+								<option value="Washington">Washington</option>
+								<option value="West Virginia">West Virginia</option>
+								<option value="Wisconsin">Wisconsin</option>
+								<option value="Wyoming">Wyoming</option>
+							</select>
+						</div>
+						<div class="flex flex-col">
+							<label for="cZip" class="block mb-1 text-sm font-medium">ZIP Code<span
+									style="color: var(--accent)">*</span></label>
+							<input id="cZip" th:field="*{booking.paymentMethod.billingAddress.zipCode}" type="number"
+								min="00501" max="99950" name="cZip" placeholder="ZIP" class="w-28 rounded-lg px-3 py-2"
+								required />
+						</div>
+					</div>
+				</div>
+
+				<!-- Save card option: only if user has < 3 saved methods -->
+				<div class="flex items-center gap-2 pt-2"
+					th:if="${user.paymentMethods == null or #lists.size(user.paymentMethods) < 3}">
+					<input type="checkbox" id="save-card" name="save" value="true" />
+					<label for="save-card" class="text-sm">Save this card to my profile</label>
+				</div>
+				<p class="text-xs muted"
+					th:if="${user.paymentMethods != null and #lists.size(user.paymentMethods) >= 3}">
+					You have the maximum of 3 saved cards. You cannot save any more.
+				</p>
+
+				<!-- Confirm / Cancel -->
+				<div class="flex justify-center gap-3 mt-6">
+					<button type="submit" class="px-8 py-3 btn rounded-lg">Confirm Payment</button>
+				</div>
+			</form>
+
+		</div>
+
+	</main>
+
+	<!-- Footer -->
+	<div th:replace="~{web/fragments/footer :: footer}"></div>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const paymentForm = document.getElementById('newCardForm');
+			if (!paymentForm) return;
+
+			const cardNumberInput = document.getElementById('cNum');
+			const expMonthInput = document.getElementById('cExpMonth');
+			const expYearInput = document.getElementById('cExpYear');
+
+			// Clear custom validity on input
+			cardNumberInput.addEventListener('input', function () {
+				cardNumberInput.setCustomValidity('');
+			});
+			expMonthInput.addEventListener('input', function () {
+				expMonthInput.setCustomValidity('');
+			});
+			expYearInput.addEventListener('input', function () {
+				expYearInput.setCustomValidity('');
+			});
+
+			paymentForm.addEventListener('submit', function (e) {
+
+				// Clear all custom validity
+				cardNumberInput.setCustomValidity('');
+				expMonthInput.setCustomValidity('');
+				expYearInput.setCustomValidity('');
+
+				// Validate card number
+				const cardNumber = cardNumberInput.value.replace(/\D/g, '');
+				if (cardNumber.length < 13 || cardNumber.length > 19) {
+					cardNumberInput.setCustomValidity('Card number must be between 13 and 19 digits.');
+					cardNumberInput.reportValidity();
+					e.preventDefault();
+					return false;
+				}
+
+				// Basic Luhn check for card number
+				const digits = cardNumber.replace(/\D/g, '');
+				let sum = 0;
+				let doubleDigit = false;
+
+				for (let i = digits.length - 1; i >= 0; i--) {
+					let digit = parseInt(digits[i]);
+					if (doubleDigit) {
+						digit *= 2;
+						if (digit > 9) digit -= 9;
+					}
+					sum += digit;
+					doubleDigit = !doubleDigit;
+				}
+
+				if (sum % 10 !== 0) {
+					cardNumberInput.setCustomValidity('Invalid card number. Please check and try again.');
+					cardNumberInput.reportValidity();
+					e.preventDefault();
+					return false;
+				}
+
+				// Get current date
+				const currentDate = new Date();
+				const currentYear = currentDate.getFullYear();
+				const currentMonth = currentDate.getMonth() + 1;
+
+				// Get expiration values
+				const expMonth = parseInt(expMonthInput.value);
+				const expYear = parseInt(expYearInput.value);
+
+				// Check if card is expired
+				if (expYear === currentYear && expMonth < currentMonth) {
+					expMonthInput.setCustomValidity('This card has already expired.');
+					expMonthInput.reportValidity();
+					e.preventDefault();
+					return false;
+				}
+
+				return true;
+			});
+		});
+	</script>
+
+</body>
+
+</html>

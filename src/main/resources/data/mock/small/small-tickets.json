@@ -1,0 +1,172 @@
+[
+  {
+    "booking": {
+      "id": 1
+    },
+    "ageGroup": "CHILD",
+    "seat": {
+      "seatRow": 0,
+      "seatCol": 0
+    }
+  },
+  {
+    "booking": {
+      "id": 1
+    },
+    "ageGroup": "CHILD",
+    "seat": {
+      "seatRow": 0,
+      "seatCol": 1
+    }
+  },
+  {
+    "booking": {
+      "id": 1
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 0,
+      "seatCol": 2
+    }
+  },
+  {
+    "booking": {
+      "id": 2
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 2
+    }
+  },
+  {
+    "booking": {
+      "id": 3
+    },
+    "ageGroup": "SENIOR",
+    "seat": {
+      "seatRow": 0,
+      "seatCol": 0
+    }
+  },
+  {
+    "booking": {
+      "id": 3
+    },
+    "ageGroup": "SENIOR",
+    "seat": {
+      "seatRow": 0,
+      "seatCol": 2
+    }
+  },
+  {
+    "booking": {
+      "id": 3
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 0
+    }
+  },
+  {
+    "booking": {
+      "id": 3
+    },
+    "ageGroup": "CHILD",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 1
+    }
+  },
+  {
+    "booking": {
+      "id": 3
+    },
+    "ageGroup": "CHILD",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 2
+    }
+  },
+  {
+    "booking": {
+      "id": 4
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 2
+    }
+  },
+  {
+    "booking": {
+      "id": 5
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 1
+    }
+  },
+  {
+    "booking": {
+      "id": 5
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 2,
+      "seatCol": 0
+    }
+  },
+  {
+    "booking": {
+      "id": 6
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 0
+    }
+  },
+  {
+    "booking": {
+      "id": 6
+    },
+    "ageGroup": "CHILD",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 1
+    }
+  },
+  {
+    "booking": {
+      "id": 6
+    },
+    "ageGroup": "CHILD",
+    "seat": {
+      "seatRow": 1,
+      "seatCol": 2
+    }
+  },
+  {
+    "booking": {
+      "id": 6
+    },
+    "ageGroup": "ADULT",
+    "seat": {
+      "seatRow": 2,
+      "seatCol": 2
+    }
+  },
+  {
+    "booking": {
+      "id": 6
+    },
+    "ageGroup": "SENIOR",
+    "seat": {
+      "seatRow": 2,
+      "seatCol": 3
+    }
+  }
+]

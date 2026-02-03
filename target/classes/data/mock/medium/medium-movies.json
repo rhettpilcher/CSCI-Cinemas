@@ -1,0 +1,295 @@
+[
+  {
+    "title": "Dawn of the Planet of the Apes",
+    "genres": [
+      "Sci-Fi"
+    ],
+    "director": "Matt Reeves",
+    "synopsis": "A group of scientists in San Francisco struggle to stay alive in the aftermath of a plague that is wiping out humanity, while Caesar tries to maintain dominance over his community of intelligent apes.",
+    "cast":   [
+      {
+        "id": 1
+      },
+      {
+        "id": 2
+      },
+      {
+        "id": 3
+      },
+      {
+        "id": 4
+      },
+      {
+        "id": 5
+      }
+    ],
+    "minutesOfRuntime": 130,
+    "trailerPicUrl": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/ie14Sm0hRI5f7Te2KIfU64NyCPr.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/3sHMCRaS3ao?si=XBKYWv2ma_DwoqL6?modestbranding=1",
+    "mpaaRating": "PG-13"
+  },
+  {
+    "title": "Arrival",
+    "genres": [
+      "Sci-Fi"
+    ],
+    "director": "Denis Villeneuve",
+    "synopsis": "Taking place after alien crafts land around the world, an expert linguist is recruited by the military to determine whether they come in peace or are a threat.",
+    "cast":   [
+      {
+        "id": 6
+      },
+      {
+        "id": 7
+      },
+      {
+        "id": 8
+      },
+      {
+        "id": 9
+      },
+      {
+        "id": 10
+      }
+    ],
+    "minutesOfRuntime": 116,
+    "trailerPicUrl": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/tFMo3UJ4B4g?si=p7l8kN2TUfEZNd6o?modestbranding=1",
+    "mpaaRating": "PG-13"
+  },
+  {
+    "title": "Dune",
+    "genres": [
+      "Sci-Fi"
+    ],
+    "director": "Denis Villeneuve",
+    "synopsis": "Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe to ensure the future of his family and his people. As malevolent forces explode into conflict over the planet's exclusive supply of the most precious resource in existence-a commodity capable of unlocking humanity's greatest potential-only those who can conquer their fear will survive.",
+    "cast":   [
+      {
+        "id": 11
+      },
+      {
+        "id": 12
+      },
+      {
+        "id": 13
+      },
+      {
+        "id": 14
+      },
+      {
+        "id": 15
+      }
+    ],
+    "minutesOfRuntime": 155,
+    "trailerPicUrl": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/cDbNAY0KM84cxXhmj8f0dLWza3t.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/8g18jFHCLXk?si=T-bqbCS2PxPrT4Ny?modestbranding=1",
+    "mpaaRating": "PG-13"
+  },
+  {
+    "title": "Mad Max: Fury Road",
+    "genres": [
+      "Action"
+    ],
+    "director": "George Miller",
+    "synopsis": "An apocalyptic story set in the furthest reaches of our planet, in a stark desert landscape where humanity is broken, and most everyone is crazed fighting for the necessities of life. Within this world exist two rebels on the run who just might be able to restore order.",
+    "cast":   [
+      {
+        "id": 16
+      },
+      {
+        "id": 17
+      },
+      {
+        "id": 18
+      },
+      {
+        "id": 19
+      },
+      {
+        "id": 20
+      }
+    ],
+    "minutesOfRuntime": 121,
+    "trailerPicUrl": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/sQuxceRcV3cxKH5CAnAUZe0qFKS.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/YWNWi-ZWL3c?si=xWLmqVPHsjEptx2Z?modestbranding=1",
+    "mpaaRating": "R"
+  },
+  {
+    "title": "John Wick",
+    "genres": [
+      "Action"
+    ],
+    "director": "Chad Stahleski",
+    "synopsis": "Ex-hitman John Wick comes out of retirement to track down the gangsters that took everything from him.",
+    "cast":   [
+      {
+        "id": 21
+      },
+      {
+        "id": 22
+      },
+      {
+        "id": 23
+      },
+      {
+        "id": 24
+      },
+      {
+        "id": 25
+      }
+    ],
+    "minutesOfRuntime": 101,
+    "trailerPicUrl": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/fZPSd91yGE9fCcCe6OoQr6E3Bev.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/2AUmvWm5ZDQ?si=t_03RHiS5KAN2gTK?modestbranding=1",
+    "mpaaRating": "R"
+  },
+  {
+    "title": "KPop Demon Hunters",
+    "genres": [
+      "Action",
+      "Musical",
+      "Animation"
+    ],
+    "director": "Maggie Kang",
+    "synopsis": "When K-pop superstars Rumi, Mira and Zoey aren't selling out stadiums or topping the Billboard charts, they're moonlighting as demon hunters to protect their fans from ever-present supernatural danger.",
+    "cast":   [
+      {
+        "id": 26
+      },
+      {
+        "id": 27
+      },
+      {
+        "id": 27
+      },
+      {
+        "id": 28
+      }
+    ],
+    "minutesOfRuntime": 96,
+    "trailerPicUrl": "https://www.themoviedb.org/t/p/w1280/zT7Lhw3BhJbMkRqm9Zlx2YGMsY0.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/AzCAwdp1uIQ?si=i3voxCltLYY1FEGE?modestbranding=1",
+    "mpaaRating": "PG"
+  },
+  {
+    "title": "Sinners",
+    "genres": [
+      "Action",
+      "Horror"
+    ],
+    "director": "Ryan Coogler",
+    "synopsis": "Trying to leave their troubled lives behind, twin brothers return to their Mississippi hometown to start again, only to discover that an even greater evil is waiting to welcome them back.",
+    "cast":   [
+      {
+        "id": 29
+      },
+      {
+        "id": 30
+      },
+      {
+        "id": 31
+      }
+    ],
+    "minutesOfRuntime": 137,
+    "trailerPicUrl": "https://resizing.flixster.com/VR3Tfr9zpNllsU6RchvnbhGmPkc=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzL2VhOTdiZDNjLTlmODQtNGNlYi1iZWYwLWNkYjY2YmI5YzZjYS5qcGc=",
+    "trailerVidUrl": "https://www.youtube.com/embed/bKGxHflevuk?si=1PQzu5QHSR-01CO-?modestbranding=1",
+    "mpaaRating": "R"
+  },
+  {
+    "title": "The Man in My Basement",
+    "genres": [
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Nadia Latif",
+    "synopsis": "Charles Blakey, a man living in Sag Harbor, is stuck in a rut, out of luck and about to lose his ancestral home when a peculiar businessman offers to rent his basement for the summer.",
+    "cast":   [
+      {
+        "id": 32
+      },
+      {
+        "id": 33
+      },
+      {
+        "id": 34
+      }
+    ],
+    "minutesOfRuntime": 115,
+    "trailerPicUrl": "https://m.media-amazon.com/images/M/MV5BZGE0MTFjMDAtNDhkOC00MWUyLWEyYWEtNDY4MzJhMWZjZWFlXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/BDMlZ0XhK_M?si=ozcA_zOGsnGdDOCS?modestbranding=1",
+    "mpaaRating": "R"
+  },
+  {
+    "title": "Titan: The OceanGate Disaster",
+    "genres": [
+      "Documentary"
+    ],
+    "director": "Mark Monroe",
+    "synopsis": "Titan: The OceanGate Disaster examines CEO Stockton Rush's quest to become the next billionaire innovator and the doomed underwater endeavor that called into question the price of ambition in the depths of the ocean.",
+    "cast":   [
+      {
+        "id": 35
+      },
+      {
+        "id": 36
+      },
+      {
+        "id": 37
+      }
+    ],
+    "minutesOfRuntime": 111,
+    "trailerPicUrl": "https://m.media-amazon.com/images/M/MV5BZGIyYTE0ZjgtZjUyZC00NGVhLTk5OTQtNTBkOWFjZDRmZDZkXkEyXkFqcGc@._V1_.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/CplcmrxZMyo?si=P7cynLLyap7EWn15?modestbranding=1",
+    "mpaaRating": "R"
+  },
+  {
+    "title": "Anemone",
+    "genres": [
+      "Drama"
+    ],
+    "director": "Ronan Day-Lewis",
+    "synopsis": "In Northern England, a man heads out on a journey into the woods to reconnect with the estranged hermit brother with whom he shared a complicated past that was altered by life-changing events decades ago.",
+    "cast":   [
+      {
+        "id": 38
+      },
+      {
+        "id": 39
+      },
+      {
+        "id": 40
+      }
+    ],
+    "minutesOfRuntime": 125,
+    "trailerPicUrl": "https://m.media-amazon.com/images/M/MV5BM2UyNzdjZTQtN2IzNy00Yjc5LTgyMzUtN2UxMjdjYTQzMTkzXkEyXkFqcGc@._V1_.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/HVqoyMi98OI?si=4C54JuaPXRUOm0kO?modestbranding=1",
+    "mpaaRating": "R"
+  },
+  {
+    "title": "Jurassic World: Rebirth",
+    "genres": [
+      "Adventure",
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Gareth Edwards",
+    "synopsis": "Five years post-Jurassic World: Dominion (2022), an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures for a groundbreaking medical breakthrough.",
+    "cast":   [
+      {
+        "id": 41
+      },
+      {
+        "id": 42
+      },
+      {
+        "id": 43
+      }
+    ],
+    "minutesOfRuntime": 133,
+    "trailerPicUrl": "https://m.media-amazon.com/images/M/MV5BMGM3ZmI3NzQtNzU5Yi00ZWI1LTg3YTAtNmNmNWIyMWFjZTBkXkEyXkFqcGc@._V1_.jpg",
+    "trailerVidUrl": "https://www.youtube.com/embed/jan5CFWs9ic?si=9t8_YVlsCgljvWFj?modestbranding=1",
+    "mpaaRating": "PG-13"
+  }
+]

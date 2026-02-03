@@ -1,0 +1,90 @@
+[
+  {
+    "movie": {
+      "id": 1
+    },
+    "author": {
+      "id": 1
+    },
+    "rating": 4.5,
+    "text": "",
+    "created": "2026-01-01T06:32:01.000Z"
+  },
+  {
+    "movie": {
+      "id": 3
+    },
+    "author": {
+      "id": 2
+    },
+    "rating": 3.0,
+    "text": "As an avid moviegoer, this movie is mediocre at best.",
+    "created": "2025-12-03T12:11:24.000Z"
+  },
+  {
+    "movie": {
+      "id": 3
+    },
+    "author": {
+      "id": 3
+    },
+    "rating": 1.0,
+    "text": "Worst movie of my life, wouldn't recommend this to my worst enemy",
+    "created": "2025-11-01T01:11:11.000Z"
+  },
+  {
+    "movie": {
+      "id": 4
+    },
+    "author": {
+      "id": 1
+    },
+    "rating": 2.5,
+    "text": "I mean... if you have $25 and two hours of your life to kill, by all means.",
+    "created": "2025-12-04T15:39:21.000Z"
+  },
+  {
+    "movie": {
+      "id": 4
+    },
+    "author": {
+      "id": 2
+    },
+    "rating": 5.0,
+    "text": "Better than watching it happen in real life. Absolute cinema.",
+    "created": "2025-11-02T07:06:04.000Z"
+  },
+  {
+    "movie": {
+      "id": 5
+    },
+    "author": {
+      "id": 3
+    },
+    "rating": 4.5,
+    "text": "I could've done better",
+    "created": "2026-01-01T10:13:35.000Z"
+  },
+  {
+    "movie": {
+      "id": 5
+    },
+    "author": {
+      "id": 1
+    },
+    "rating": 4.0,
+    "text": "Went to see Aladdin, got this instead. Not disappointed though.",
+    "created": "2025-11-03T11:20:09.000Z"
+  },
+  {
+    "movie": {
+      "id": 5
+    },
+    "author": {
+      "id": 2
+    },
+    "rating": 3.0,
+    "text": "",
+    "created": "2025-12-04T05:01:38.000Z"
+  }
+]

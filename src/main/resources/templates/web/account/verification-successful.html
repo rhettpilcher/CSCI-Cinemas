@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Verification Successful | CSCI Cinemas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/dark-theme.css">
+  <link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+  <!-- Main Content -->
+  <main class="flex-grow px-6 py-8">
+
+    <!-- Account Verification Confirmed Page -->
+    <div class="max-w-xl mx-auto mt-20 text-center space-y-6 panel p-8 rounded-lg shadow">
+
+      <!-- Confirmation message -->
+      <p class="text-lg font-semibold pb-6">Account Verified<br />
+        <span class="font-normal muted">Thanks for verifying your account. You're now signed in.<br />Happy
+          movie-going!</span>
+      </p>
+
+      <!-- Return Home Button -->
+      <a class="w-full px-6 py-3 rounded-lg btn" href="/">Return Home</a>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{web/fragments/footer :: footer}"></div>
+
+</body>
+
+</html>

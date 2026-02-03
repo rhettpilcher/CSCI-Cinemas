@@ -1,0 +1,107 @@
+[
+  {
+    "name": "Jeff Human Person",
+    "password": "@mAZ!ngp45sword",
+    "emailAddress": "humanperson@mailinator.com",
+    "phoneNumber": "7065751234",
+    "role": 0,
+    "enrolledInPromos": true,
+    "homeAddress": {
+      "addressLine1": "230 Salad Lane Rd",
+      "addressLine2": "",
+      "city": "Atlanta",
+      "state": "Texas",
+      "zipCode": "23079"
+    }
+  },
+  {
+    "name": "Bethany Bottom",
+    "password": "G00Dp@$sword",
+    "phoneNumber": "7703192834",
+    "emailAddress": "bethanyb@mailinator.com",
+    "role": 1,
+    "enrolledInPromos": false,
+    "homeAddress": {
+      "addressLine1": "1410 Stardew Way",
+      "addressLine2": "Unit 8",
+      "city": "Roswell",
+      "state": "New Mexico",
+      "zipCode": "77776"
+    }
+  },
+  {
+    "name": "Charles Smith",
+    "password": "p@55WOrd!",
+    "emailAddress": "csmith@mailinator.com",
+    "phoneNumber": "1234567890",
+    "role": 1,
+    "enrolledInPromos": false,
+    "homeAddress": {
+      "addressLine1": "651 Alocasia Ave",
+      "addressLine2": "",
+      "city": "Plant",
+      "state": "California",
+      "zipCode": "31675"
+    }
+  },
+  {
+    "name": "Larry Linguini",
+    "password": "abCD12#$",
+    "emailAddress": "whoslarry@mailinator.com",
+    "phoneNumber": "4829375810",
+    "role": 0,
+    "enrolledInPromos": true,
+    "homeAddress": {
+      "addressLine1": "1231 Carriage Court",
+      "addressLine2": "Unit 2a",
+      "city": "Horseville",
+      "state": "Connecticut",
+      "zipCode": "83920"
+    }
+  },
+  {
+    "name": "Meredith Miller",
+    "password": "r!pM1Tt3n$",
+    "emailAddress": "ilovemittens@mailinator.com",
+    "phoneNumber": "3018347582",
+    "role": 0,
+    "enrolledInPromos": true,
+    "homeAddress": {
+      "addressLine1": "9 Briarridge Terrace",
+      "addressLine2": "",
+      "city": "Kinnelton",
+      "state": "New York",
+      "zipCode": "01234"
+    }
+  },
+  {
+    "name": "Harry Potter",
+    "password": "!m@W1Z4rD",
+    "emailAddress": "emailiosa@mailinator.com",
+    "phoneNumber": "4920471834",
+    "role": 1,
+    "enrolledInPromos": false,
+    "homeAddress": {
+      "addressLine1": "9 3/4 Platform Path",
+      "addressLine2": "",
+      "city": "New London",
+      "state": "Idaho",
+      "zipCode": "13485"
+    }
+  },
+  {
+    "name": "Frida Monkeis",
+    "password": "@w35oME#",
+    "emailAddress": "fridasmonkeys@mailinator.com",
+    "phoneNumber": "1234854902",
+    "role": 0,
+    "enrolledInPromos": true,
+    "homeAddress": {
+      "addressLine1": "456 Appleton Avenue",
+      "addressLine2": "#4011",
+      "city": "Somewheresville",
+      "state": "Maine",
+      "zipCode": "82394"
+    }
+  }
+]

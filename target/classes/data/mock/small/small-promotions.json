@@ -1,0 +1,74 @@
+[
+  {
+    "movie": {
+      "id": 2
+    },
+    "name": "Space-Age Savings",
+    "description": "Get 25% off of tickets for all ages to showings of Arrival",
+    "promoCode": "25ARRIVE",
+    "discount": {
+      "discountType": "Percentage",
+      "childAmount": 0.75,
+      "adultAmount": 0.75,
+      "seniorAmount": 0.75
+    },
+    "dateRange": {
+      "start": "2025-09-01",
+      "end": "2025-11-01"
+    }
+  },
+  {
+    "movie": {
+      "id": 4
+    },
+    "name": "Fury Road to the Movies",
+    "description": "All tickets for Fury Road showings are $5 flat for a limited time",
+    "promoCode": "FURIOUS5",
+    "discount": {
+      "discountType": "Replacement",
+      "childAmount": 5.0,
+      "adultAmount": 5.0,
+      "seniorAmount": 5.0
+    },
+    "dateRange": {
+      "start": "2025-08-01",
+      "end": "2026-01-10"
+    }
+  },
+  {
+    "movie": {
+      "id": 5
+    },
+    "name": "Wick-ed Wednesday Deals",
+    "description": "Get a whopping 50% off of tickets for adults to showings of John Wick",
+    "promoCode": "WICKED50",
+    "discount": {
+      "discountType": "Percentage",
+      "childAmount":1.0,
+      "adultAmount": 0.5,
+      "seniorAmount": 1.0
+    },
+    "dateRange": {
+      "start": "2025-12-03",
+      "end": "2026-02-24"
+    }
+  },
+  {
+    "movie": {
+      "id": 1
+    },
+    "name": "Dawn of the Discount of the Movie",
+    "description": "$5 off all tickets for Dawn of the Planet of the Apes",
+    "promoCode": "5OFFDAWN",
+    "discount": {
+      "discountType": "Subtraction",
+      "childAmount":5.0,
+      "adultAmount": 5.0,
+      "seniorAmount": 5.0
+    },
+    "dateRange": {
+      "start": "2026-01-10",
+      "end": "2026-02-24"
+    }
+  }
+]

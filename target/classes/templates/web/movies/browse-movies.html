@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Browse Movies | CSCI Cinemas</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="/css/dark-theme.css">
+	<link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+	<!-- Navbar -->
+	<div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+
+	<!-- Main Content -->
+	<main class="flex-grow px-6 py-8">
+		<!-- Browse Movies title -->
+		<h1 class="text-2xl font-bold mb-6">Browse Movies</h1>
+
+		<!-- Filters: Search, Sort, Date Range -->
+		<div class="flex flex-col sm:flex-row gap-4 mb-8 items-start sm:items-stretch">
+
+			<!-- Form with search filters -->
+			<form class="flex flex-col sm:flex-row gap-3 my-auto items-start sm:items-center"
+				th:action="@{/movies/browse}" method="get">
+
+				<!-- Search -->
+				<div class="flex gap-2 items-center">
+          <label>
+            <input class="px-3 py-2 rounded-lg" type="search" id="search-input" name="query" th:value="${query}"
+                   placeholder="Search Movies..." />
+          </label>
+					<button class="px-6 py-2 rounded-lg btn" type="submit">Search</button>
+				</div>
+
+				<!-- Date Range -->
+				<div class="flex gap-2 items-center">
+					<label for="dateFrom" class="text-sm">From</label>
+					<input type="date" id="dateFrom" name="dateFrom" th:value="${dateFrom}"
+						class="rounded-lg px-3 py-2" />
+					<label for="dateTo" class="text-sm">To</label>
+					<input type="date" id="dateTo" name="dateTo" th:value="${dateTo}" class="rounded-lg px-3 py-2" />
+				</div>
+
+				<!-- Genres multiselect dropdown -->
+				<div class="relative">
+					<button type="button" id="genreDropdownBtn"
+						class="text-left rounded-lg px-4 py-2 flex justify-between items-center dropdown whitespace-nowrap">
+						<span id="selectedGenresText">Select genres...</span>
+						<span>▼</span>
+					</button>
+					<div id="genreDropdown"
+						class="hidden absolute z-10 mt-1 w-64 dropdown rounded-lg shadow-lg max-h-60 overflow-y-auto">
+						<div th:if="${movieGenres != null}" class="p-2 space-y-1">
+							<label th:each="g : ${movieGenres}"
+								class="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-lg dropdown-item">
+								<input type="checkbox" class="genreBox" th:value="${g.toValue()}"
+									th:checked="${selectedGenres != null and selectedGenres.contains(g)}">
+								<span th:text="${g.toValue()}" class="select-none text-sm">Genre</span>
+							</label>
+						</div>
+					</div>
+					<input type="hidden" id="genresInput" name="genres" value="">
+				</div>
+
+				<!-- Apply filters button -->
+				<button class="px-6 py-2 rounded-lg btn" type="submit">Apply</button>
+
+				<!-- Clear all filters button -->
+				<a th:href="@{/movies/browse}" class="px-6 py-2 rounded-lg btn-danger">Clear Filters</a>
+			</form>
+
+		</div>
+
+		<!-- Movie List -->
+		<div class="space-y-6">
+			<!-- No Results Message -->
+			<div th:if="${movies == null or movies.isEmpty()}" class="text-center py-16">
+				<p class="text-3xl font-semibold muted">No Results</p>
+			</div>
+
+			<!-- Loop over movies -->
+			<div th:each="movie : ${movies}" class="panel pr-6">
+        <div class="flex justify-between w-full overflow-hidden">
+          <!-- Left side: Poster -->
+          <img th:src="${movie.getTrailerPicUrl()}" alt="Poster"
+               class="rounded aspect-2/3 object-cover object-center max-w-[10%]" />
+
+          <!-- Right side: Movie info & showings -->
+          <div class="flex flex-col px-4 py-4 space-y-2 w-full justify-between">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full">
+              <!-- Middle content -->
+              <div class="flex-1">
+                <!-- Title + Runtime -->
+                <div class="flex items-center gap-2 mb-1">
+                  <h2 class="text-xl font-semibold" th:text="${movie.getTitle()}">Movie Title</h2>
+                  <span class="text-sm muted" th:text="${movie.getRuntimeString()}">Runtime</span>
+                </div>
+
+                <!-- Rating -->
+                <p class="muted mb-2" th:text="${movie.getRatingString()}">Rating</p>
+
+                <!-- Synopsis -->
+                <p class="text-sm mb-3 w-full" th:text="${movie.getSynopsis()}">
+                  Synopsis
+                </p>
+              </div>
+
+              <!-- Right side: Buttons -->
+              <div class="flex gap-3 mt-4 sm:mt-0 sm:ml-6 justify-end">
+                <a th:href="@{/movie/details(movieId=${movie.id})}" class="px-4 py-2 rounded-lg btn">
+                  Details
+                </a>
+              </div>
+            </div>
+
+            <!-- Showings List -->
+            <div th:if="${movie.showings != null and !movie.showings.isEmpty()}">
+              <h3 class="text-sm font-semibold mb-3">Showings</h3>
+              <div class="flex flex-wrap gap-2">
+                <a th:each="showing : ${movie.showings}" th:href="@{/booking/new(showingId=${showing.id})}"
+                   th:text="${showing.getShortShowtimeStr()}" class="px-3 py-1.5 text-sm rounded-lg btn">
+                  Showtime
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+			</div>
+		</div>
+
+		<!-- Scripts -->
+		<script>
+			// Date range validity enforcement
+			const fromEl = document.getElementById('dateFrom');
+			const toEl = document.getElementById('dateTo');
+
+			function syncMinMax() {
+				if (fromEl && toEl) {
+					toEl.min = fromEl.value || '';
+					if (toEl.value && fromEl.value && toEl.value < fromEl.value) {
+						toEl.value = fromEl.value;
+					}
+				}
+			}
+			fromEl?.addEventListener('change', syncMinMax);
+			syncMinMax();
+
+			// Genre multiselect dropdown
+			(function () {
+				const dropdownBtn = document.getElementById('genreDropdownBtn');
+				const dropdown = document.getElementById('genreDropdown');
+				const selectedText = document.getElementById('selectedGenresText');
+				const checkboxes = document.getElementsByClassName('genreBox');
+				const genresInput = document.getElementById('genresInput');
+				const form = document.querySelector('form');
+
+				if (!dropdownBtn || !dropdown || !selectedText || !genresInput) return;
+
+				// Update when checkboxes change
+				function updateSelectedGenres() {
+					const selected = Array.from(checkboxes).filter(cb => cb.checked);
+					const count = selected.length;
+					selectedText.textContent = count ? `${count} Selected ` : 'Select genres... ';
+
+					// Update input string
+					genresInput.value = selected.map(cb => cb.value).join(',');
+					console.log('Genres to submit:', genresInput.value || '(empty)');
+				}
+
+				// Toggle dropdown
+				dropdownBtn.addEventListener('click', () => dropdown.classList.toggle('hidden'));
+
+				// Close on outside click
+				document.addEventListener('click', (e) => {
+					if (!dropdownBtn.contains(e.target) && !dropdown.contains(e.target)) {
+						dropdown.classList.add('hidden');
+					}
+				});
+
+				// Update on change
+				Array.from(checkboxes).forEach(cb => cb.addEventListener('change', updateSelectedGenres));
+
+				// Initial setup
+				updateSelectedGenres();
+
+				// Remove empty inputs before form submission
+				if (form) {
+					form.addEventListener('submit', (e) => {
+						const inputs = form.querySelectorAll('input[type="search"], input[type="date"], input[type="hidden"]');
+						inputs.forEach(input => {
+							if (!input.value || input.value.trim() === '') {
+								input.removeAttribute('name');
+							}
+						});
+					});
+				}
+			})();
+		</script>
+	</main>
+
+	<!-- Footer -->
+	<div th:replace="~{web/fragments/footer :: footer}"></div>
+
+</body>
+
+</html>

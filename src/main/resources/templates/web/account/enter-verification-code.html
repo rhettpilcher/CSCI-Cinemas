@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Enter Verification Code | CSCI Cinemas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/dark-theme.css">
+  <link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+  <!-- Main Content -->
+  <main class="flex-grow px-6 py-8">
+
+
+    <!-- Account Verification Page -->
+    <div class="max-w-xl mx-auto mt-20 space-y-6 text-center panel p-8 rounded-lg shadow">
+
+      <!-- Verification message -->
+      <p class="text-lg font-semibold">
+        Verify Account<br />
+        <span class="font-normal muted">Please check the inbox of <span th:text="${sentTo}">address@email.com</span> for
+          a verification code.<br />The code will expire in <span th:text="${validFor}">5</span> minutes.</span>
+      </p>
+
+      <p th:if="${codeResent}" class="text-sm muted">Verification code resent.</p>
+      <p th:if="${invalidCode}" class="text-sm muted">Invalid code. Please try again.</p>
+      <p th:if="${wait}" class="text-sm muted">A verification code has already been sent in the last <span
+          th:text="${cooldown}">5</span> minutes. Please wait to try again.</p>
+
+      <form th:action="@{/api/account/check-verification-code}" method="post" class="space-y-4">
+        <!-- Code input -->
+        <label for="codeInput" class="block mb-1 text-sm font-medium">Verification Code</label>
+        <input id="codeInput" type="text" name="code" placeholder="Enter verification code"
+          maxlength="6" class="w-full rounded-lg px-3 py-2 text-center" required th:value="${code}" />
+
+        <!-- Submit button -->
+        <button type="submit" class="w-full px-6 py-3 rounded-lg btn">Submit</button>
+      </form>
+      <!-- Resend code -->
+      <form th:action="@{/api/account/resend-verification-code}" method="post">
+        <button type="submit" class="muted hover:underline"
+          style="background: transparent; border: none; outline: none;">Resend Code</button>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{web/fragments/footer :: footer}"></div>
+
+</body>
+
+</html>

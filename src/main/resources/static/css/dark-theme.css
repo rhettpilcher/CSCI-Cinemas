@@ -1,0 +1,205 @@
+:root {
+    --footer-bg: #231D1D;
+    --bg: #2A2323;
+    --surface: #372f2f;
+    --surface-2: #4B4242;
+    --muted-text: #a5a5a5;
+    --text: #FFF4EE;
+    --outline: #FFF4EE;
+    --accent: #C22222;
+    --accent-soft: #F26A6A;
+    --success: #10B981;
+}
+
+html,
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* Panels */
+.panel {
+    /* Outermost panel */
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 1rem;
+}
+
+/* Section Panel */
+.inner-panel {
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 1rem;
+}
+
+/* Toggled sections or other subpanels */
+.panel-outline {
+    background: transparent;
+    color: var(--text);
+    border: 2px solid var(--surface-2);
+    border-radius: 1rem;
+}
+
+/* Buttons */
+button,
+.btn {
+    /* General button */
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--outline);
+    border-radius: 0.5rem;
+    transition: background 0.15s;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--surface);
+}
+
+.btn-danger {
+    /* Red button for cancel / back or against red bg */
+    background: var(--accent-soft);
+    color: var(--text);
+    border: 1px solid var(--outline);
+}
+
+.btn-danger:hover {
+    background:
+        var(--accent);
+}
+
+.btn-active {
+    /* Active to show clicked button */
+    background: var(--surface);
+    outline: 1px solid var(--outline);
+    outline-offset: 2px;
+}
+
+/* Muted text for placeholders or inactive buttons */
+.muted {
+    color: var(--muted-text) !important;
+}
+
+/* Placeholder text */
+input::placeholder,
+textarea::placeholder,
+select::placeholder {
+    color: var(--muted-text) !important;
+    opacity: 1 !important;
+}
+
+/* Form inputs */
+input,
+textarea,
+select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--surface-2);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 1px solid var(--outline);
+    outline-offset: 1px;
+}
+
+/* Generic border */
+.border {
+    border-color: var(--surface-2) !important;
+}
+
+/* Dropdown menus */
+.dropdown {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--surface-2);
+    border-radius: 0.5rem;
+}
+
+.dropdown:hover {
+    border-color: var(--outline);
+}
+
+.dropdown-item {
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background: var(--surface-2);
+}
+
+/* Special types, sometimes needed for JS functionality on specific pages */
+.aud-row-toggle {
+    background: var(--surface-2);
+    border: 1px solid var(--outline);
+    color: var(--text);
+    border-radius: 0.5rem;
+}
+
+.aud-row-toggle:hover {
+    background: var(--surface);
+}
+
+.seat-token {
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.75rem;
+    user-select: none;
+}
+
+.pw-req-list {
+    margin-top: .5rem;
+}
+
+.pw-req {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    line-height: 1rem;
+}
+
+.pw-req .icon {
+    font-weight: bold;
+    width: 1rem;
+    text-align: center;
+}
+
+.pw-req.not-met {
+    color: var(--accent);
+}
+
+.pw-req.met {
+    color: var(--success);
+}
+
+/* Labels with hover */
+label:hover {
+    cursor: pointer;
+}
+
+::-webkit-calendar-picker-indicator {
+  filter: invert(1)
+}
+
+/* Navbar */
+.navbar {
+    background: var(--accent) !important;
+    color: var(--text);
+}
+
+/* Footer */
+footer {
+    background: var(--footer-bg);
+    color: var(--text);
+    border-top: 1px solid var(--surface);
+}

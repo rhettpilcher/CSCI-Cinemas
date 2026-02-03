@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>New Booking | CSCI Cinemas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/dark-theme.css">
+  <link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+  <main class="flex-grow px-6 py-8 min-w-[320px] max-w-6xl mx-auto">
+
+    <!-- Back + Showtime -->
+    <div class="flex items-center gap-4 mb-6">
+      <button type="button" onclick="window.history.back()" class="btn-danger rounded-lg px-2 py-1">←</button>
+      <h2 class="text-xl font-semibold">
+        Book: <span th:text="|${showing.movie.title} at ${showing.getShowtimeStr()}|">Movie Title at
+          12:34pm</span>
+      </h2>
+    </div>
+
+    <!-- Booking Form -->
+    <form id="ticketForm" method="get" th:action="@{/booking/select-payment-method}" th:object="${orderDetails}"
+      class="flex flex-col lg:flex-row gap-8 mb-8">
+      <div id="selectedSeatsContainer" style="display: none;">
+        <input type="hidden" name="seats" th:field="*{seats}">
+      </div>
+
+      <div class="flex panel p-6 space-y-4 gap-4">
+        <!-- Ticket & Carts -->
+        <div class="w-fit">
+          <!-- Ticket Selection -->
+          <div class="w-full">
+            <h3 class="text-lg font-semibold mb-3">Select Tickets</h3>
+            <div class="flex flex-col sm:flex-row gap-6">
+              <div class="flex flex-col">
+                <label for="childTicketCount" class="font-medium">Child</label>
+                <input id="childTicketCount" type="number" th:field="*{numChildTickets}" min="0" value="0"
+                       class="w-24 rounded-lg px-2 py-1 tix">
+                <span class="text-sm muted mt-1" th:text="|${showing.prices.getChildStr()} each|">$12.34
+                each</span>
+              </div>
+              <div class="flex flex-col">
+                <label for="adultTicketCount" class="font-medium">Adult</label>
+                <input id="adultTicketCount" type="number" th:field="*{numAdultTickets}" min="0" value="0"
+                       class="w-24 rounded-lg px-2 py-1 tix">
+                <span class="text-sm muted mt-1" th:text="|${showing.prices.getAdultStr()} each|">$12.34
+                each</span>
+              </div>
+              <div class="flex flex-col">
+                <label for="seniorTicketCount" class="font-medium">Senior</label>
+                <input id="seniorTicketCount" type="number" th:field="*{numSeniorTickets}" min="0" value="0"
+                       class="w-24 rounded-lg px-2 py-1 tix">
+                <span class="text-sm muted mt-1" th:text="|${showing.prices.getSeniorStr()} each|">$12.34
+                each</span>
+              </div>
+            </div>
+            <p class="text-sm muted mt-3">
+              Seats to select: <span id="seatsNeeded">0</span>
+            </p>
+          </div>
+
+          <!-- Cart / Totals -->
+          <div class="panel-inner rounded-lg p-4 space-y-2">
+            <h4 class="font-semibold mb-2">Cart</h4>
+
+            <div class="flex justify-between text-sm" id="lineChild">
+              <span>Child × <span id="qtyChild">0</span> @ <span id="priceChild">$0.00</span></span>
+              <span>$<span id="subChild">0.00</span></span>
+            </div>
+            <div class="flex justify-between text-sm" id="lineAdult">
+              <span>Adult × <span id="qtyAdult">0</span> @ <span id="priceAdult">$0.00</span></span>
+              <span>$<span id="subAdult">0.00</span></span>
+            </div>
+            <div class="flex justify-between text-sm" id="lineSenior">
+              <span>Senior × <span id="qtySenior">0</span> @ <span id="priceSenior">$0.00</span></span>
+              <span>$<span id="subSenior">0.00</span></span>
+            </div>
+
+            <div th:if="${orderDetails.booking.wasPromotionUsed()}">
+              <div class="flex justify-between font-medium border-t pt-2">
+                <span>Before Discount</span>
+                <span>$<span id="beforeDiscount">0.00</span></span>
+              </div>
+              <div class="flex justify-between text-green-600">
+                <span>Promotion</span>
+                <span>−<span id="savedByPromo">0.00</span></span>
+              </div>
+            </div>
+
+            <div class="flex justify-between font-medium border-t pt-2">
+              <span>Subtotal</span>
+              <span>$<span id="subtotal">0.00</span></span>
+            </div>
+
+            <div>
+              <div class="flex justify-between">
+                <span>Tax (<span id="taxPercentLabel">7%</span>)</span>
+                <span>$<span id="tax">0.00</span></span>
+              </div>
+              <div class="flex justify-between">
+                <span>Online Service Fee (<span id="serviceFeePercentLabel">3%</span>)</span>
+                <span>$<span id="serviceFee">0.00</span></span>
+              </div>
+            </div>
+
+            <div class="flex justify-between font-semibold border-t pt-2 mt-2">
+              <span>Total</span>
+              <span>$<span id="totalPrice">0.00</span></span>
+            </div>
+
+            <!-- Promo Code -->
+            <div class="flex items-center gap-2 pt-4">
+              <label>
+                <input th:field="*{booking.promotionUsed.promoCode}" type="text" id="promoInput" placeholder="Promo code"
+                       class="flex-1 rounded-lg px-2 py-1">
+              </label>
+              <input type="hidden" name="showingId" th:value="${param.showingId}">
+              <button type="submit" class="px-4 py-1 btn rounded-lg" th:formaction="@{/booking/pending}">Apply</button>
+            </div>
+            <p th:if="${invalidPromoCode != null && invalidPromoCode}" class="text-red-500">Invalid promo code!
+            </p>
+          </div>
+        </div>
+
+        <!-- Seat Selection -->
+        <div class="flex flex-col justify-center w-[50%] ms-16 me-16">
+          <div class="mt-6">
+            <div class="h-4 rounded-b-lg w-full inner-panel"></div>
+            <p class="text-center text-xs mt-1 tracking-widest">SCREEN</p>
+          </div>
+
+          <!-- Seat Map -->
+          <div class="flex flex-col gap-2 mt-6">
+            <div th:each="row, rowStat : ${auditoriumSeats}" class="flex justify-center gap-2">
+
+              <div th:each="seat, seatStat : ${row}">
+                <div class="seat w-10 h-10 rounded flex items-center justify-center
+                                        cursor-pointer select-none text-sm font-medium"
+                     th:classappend="${seat.vacant} ? ' bg-gray-600 hover:bg-gray-500' : ' bg-gray-600 opacity-40 cursor-not-allowed'"
+                     th:data-row="${rowStat.index}" th:data-col="${seatStat.index}">
+
+                  <span th:text="${seat.label}" th:classappend="${seat.vacant} ? '' : ' opacity-50'"></span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <script th:inline="javascript">
+            let auditorium = /*[[${auditoriumSeats}]]*/[];
+
+            document.addEventListener('DOMContentLoaded', () => {
+              const ticketInputs = document.querySelectorAll('.tix');
+
+              function getSeatsNeeded() {
+                const child = parseInt(document.querySelector('input[name="numChildTickets"]').value) || 0;
+                const adult = parseInt(document.querySelector('input[name="numAdultTickets"]').value) || 0;
+                const senior = parseInt(document.querySelector('input[name="numSeniorTickets"]').value) || 0;
+                return child + adult + senior;
+              }
+
+              function getSelectedSeats() {
+                let seats = [];
+                auditorium.forEach((row, rIdx) => {
+                  row.forEach((seat, cIdx) => {
+                    if (seat.selected) seats.push({ row: rIdx, col: cIdx });
+                  });
+                });
+                return seats;
+              }
+
+              function setupSeatClicking() {
+                document.querySelectorAll('.seat').forEach(cell => {
+                  const row = parseInt(cell.dataset.row);
+                  const col = parseInt(cell.dataset.col);
+                  const seat = auditorium[row][col];
+
+                  cell.onclick = () => {
+                    if (!seat.vacant) return;
+
+                    const seatsNeeded = getSeatsNeeded();
+                    const selectedSeats = getSelectedSeats();
+
+                    if (seat.selected) {
+                      // Seat Deselect
+                      seat.selected = false;
+                      cell.classList.remove('bg-blue-500');
+                      cell.classList.add('bg-gray-600');
+                    } else {
+                      // Only allow selecting if limit not reached
+                      if (selectedSeats.length < seatsNeeded) {
+                        seat.selected = true;
+                        cell.classList.remove('bg-gray-600');
+                        cell.classList.add('bg-blue-500');
+                      }
+                    }
+                  };
+                });
+              }
+
+              function updateSeatsOnTicketChange() {
+                const seatsNeeded = getSeatsNeeded();
+                let selectedSeats = getSelectedSeats();
+
+                if (selectedSeats.length > seatsNeeded) {
+                  const extra = selectedSeats.length - seatsNeeded;
+                  for (let i = 0; i < extra; i++) {
+                    const s = selectedSeats[selectedSeats.length - 1 - i];
+                    auditorium[s.row][s.col].selected = false;
+                    const cell = document.querySelector(`.seat[data-row="${s.row}"][data-col="${s.col}"]`);
+                    cell.classList.remove('bg-blue-500');
+                    cell.classList.add('bg-gray-600');
+                  }
+                }
+
+                setupSeatClicking();
+              }
+
+              ticketInputs.forEach(input => {
+                input.addEventListener('input', () => {
+                  updateSeatsOnTicketChange();
+                });
+              });
+
+              document.querySelectorAll('.seat').forEach(cell => {
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                const seat = auditorium[row][col];
+
+                if (!seat.vacant) {
+                  cell.classList.remove('bg-gray-300');
+                  cell.classList.add('bg-gray-700', 'cursor-not-allowed');
+                } else {
+                  cell.classList.add('bg-gray-300');
+                  seat.selected = false;
+                }
+              });
+
+              setupSeatClicking();
+            });
+          </script>
+        </div>
+      </div>
+    </form>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-center gap-3 mt-6">
+      <a th:href="@{/movie/details(movieId=${showing.movie.id})}"
+        class="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700">Cancel</a>
+      <button id="continueButton" type="submit" form="ticketForm"
+        class="px-8 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-700">Continue</button>
+    </div>
+
+  </main>
+
+  <div th:replace="~{web/fragments/footer :: footer}"></div>
+
+  <script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const prices = {
+        child: /*[[${showing.prices.child ?: 0}]]*/ 0,
+        adult: /*[[${showing.prices.adult ?: 0}]]*/ 0,
+        senior: /*[[${showing.prices.senior ?: 0}]]*/ 0
+      };
+      const taxPercent = /*[[${orderDetails.taxPercent ?: 0}]]*/ 0;
+      const serviceFeePercent = /*[[${orderDetails.serviceFeePercent ?: 0}]]*/ 0;
+
+      const ticketInputs = document.querySelectorAll('.tix');
+      const seatsNeededEl = document.getElementById('seatsNeeded');
+      const lineChild = document.getElementById('lineChild');
+      const lineAdult = document.getElementById('lineAdult');
+      const lineSenior = document.getElementById('lineSenior');
+      const qtyChildEl = document.getElementById('qtyChild');
+      const qtyAdultEl = document.getElementById('qtyAdult');
+      const qtySeniorEl = document.getElementById('qtySenior');
+      const subChildEl = document.getElementById('subChild');
+      const subAdultEl = document.getElementById('subAdult');
+      const subSeniorEl = document.getElementById('subSenior');
+      const priceChildEl = document.getElementById('priceChild');
+      const priceAdultEl = document.getElementById('priceAdult');
+      const priceSeniorEl = document.getElementById('priceSenior');
+      const beforeDiscountEl = document.getElementById('beforeDiscount');
+      const savedByPromoEl = document.getElementById('savedByPromo');
+      const subtotalEl = document.getElementById('subtotal');
+
+      function getSeatsNeeded() {
+        const child = parseInt(document.querySelector('input[name="numChildTickets"]').value) || 0;
+        const adult = parseInt(document.querySelector('input[name="numAdultTickets"]').value) || 0;
+        const senior = parseInt(document.querySelector('input[name="numSeniorTickets"]').value) || 0;
+        return child + adult + senior;
+      }
+
+      function updateTotals() {
+        const childCount = parseInt(document.querySelector('input[name="numChildTickets"]').value) || 0;
+        const adultCount = parseInt(document.querySelector('input[name="numAdultTickets"]').value) || 0;
+        const seniorCount = parseInt(document.querySelector('input[name="numSeniorTickets"]').value) || 0;
+
+          const subChildOriginal  = childCount * prices.child;
+          const subAdultOriginal  = adultCount * prices.adult;
+          const subSeniorOriginal = seniorCount * prices.senior;
+          const subtotalBeforeDiscount = subChildOriginal + subAdultOriginal + subSeniorOriginal;
+
+          let childPriceFinal = prices.child;
+          let adultPriceFinal = prices.adult;
+          let seniorPriceFinal = prices.senior;
+
+          const promoApplied = /*[[${orderDetails.booking.wasPromotionUsed()}]]*/ false;
+
+          if (promoApplied) {
+            const discountAmounts = {
+              child: /*[[${orderDetails.booking.promotionUsed?.discount?.childAmount}]]*/ 0,
+              adult: /*[[${orderDetails.booking.promotionUsed?.discount?.adultAmount}]]*/ 0,
+              senior: /*[[${orderDetails.booking.promotionUsed?.discount?.seniorAmount}]]*/ 0
+            };
+
+            const discountType = /*[[${orderDetails.booking.promotionUsed?.discount?.discountType?.ordinal()}]]*/ 0;
+
+            if (discountType === 0) { // Percentage
+              childPriceFinal  = (childPriceFinal * (1 - discountAmounts.child));
+              adultPriceFinal  = (adultPriceFinal * (1 - discountAmounts.adult));
+              seniorPriceFinal = (seniorPriceFinal * (1 - discountAmounts.senior));
+            } else if (discountType === 1) { // Subtraction
+              childPriceFinal  -= discountAmounts.child;
+              adultPriceFinal  -= discountAmounts.adult;
+              seniorPriceFinal -= discountAmounts.senior;
+            } else if (discountType === 2) { // Replacement
+              childPriceFinal  = discountAmounts.child;
+              adultPriceFinal  = discountAmounts.adult;
+              seniorPriceFinal = discountAmounts.senior;
+            }
+          }
+
+          const subChild  = childCount * childPriceFinal;
+          const subAdult  = adultCount * adultPriceFinal;
+          const subSenior = seniorCount * seniorPriceFinal;
+          const subtotalAfterDiscount = subChild + subAdult + subSenior;
+
+
+          if (promoApplied) {
+            const totalSaved = subtotalBeforeDiscount - subtotalAfterDiscount;
+            savedByPromoEl.textContent = `$${totalSaved.toFixed(2)}`;
+          }
+
+          qtyChildEl.textContent = String(childCount);
+          subChildEl.textContent = subChild.toFixed(2);
+          priceChildEl.textContent = `$${childPriceFinal.toFixed(2)}`;
+
+          qtyAdultEl.textContent = String(adultCount);
+          subAdultEl.textContent = subAdult.toFixed(2);
+          priceAdultEl.textContent = `$${adultPriceFinal.toFixed(2)}`;
+
+          qtySeniorEl.textContent = String(seniorCount);
+          subSeniorEl.textContent = subSenior.toFixed(2);
+          priceSeniorEl.textContent = `$${seniorPriceFinal.toFixed(2)}`;
+
+          if (beforeDiscountEl) beforeDiscountEl.textContent = subtotalBeforeDiscount.toFixed(2);
+          subtotalEl.textContent = subtotalAfterDiscount.toFixed(2);
+
+          const taxAmount = subtotalAfterDiscount * taxPercent;
+          const serviceFeeAmount = subtotalAfterDiscount * serviceFeePercent;
+          const totalAmount = subtotalAfterDiscount + taxAmount + serviceFeeAmount;
+
+          document.getElementById('tax').textContent = taxAmount.toFixed(2);
+          document.getElementById('serviceFee').textContent = serviceFeeAmount.toFixed(2);
+          document.getElementById('totalPrice').textContent = totalAmount.toFixed(2);
+
+        seatsNeededEl.textContent = getSeatsNeeded();
+      }
+
+      function getSelectedSeatLabels() {
+        let labels = [];
+        auditorium.forEach(row => {
+          row.forEach(seat => {
+            if (seat.selected) {
+              labels.push(seat.label);
+            }
+          });
+        });
+        return labels;
+      }
+
+      const seatsContainer = document.getElementById('selectedSeatsContainer');
+      const continueButton = document.getElementById('continueButton');
+
+      continueButton.addEventListener('click', (event) => {
+        const seatsNeeded = getSeatsNeeded();
+        const selectedLabels = getSelectedSeatLabels();
+        const selectedSeatsCount = selectedLabels.length;
+
+        if (seatsNeeded === 0) {
+          alert("Please select at least one ticket.");
+          event.preventDefault();
+          return;
+        }
+
+        seatsContainer.innerHTML = '';
+
+        selectedLabels.forEach(label => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'seats';
+          input.value = label;
+          seatsContainer.appendChild(input);
+        });
+
+        if (seatsNeeded !== selectedSeatsCount) {
+          alert(`Please select exactly ${seatsNeeded} seats. You have selected ${selectedSeatsCount}.`);
+          event.preventDefault();
+          return;
+        }
+
+        seatsContainer.innerHTML = '';
+
+
+        selectedLabels.forEach(label => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'seats';
+          input.value = label;
+          seatsContainer.appendChild(input);
+        });
+
+      });
+
+      ticketInputs.forEach(input => input.addEventListener('input', updateTotals));
+      updateTotals();
+
+    });
+  </script>
+</body>
+
+</html>

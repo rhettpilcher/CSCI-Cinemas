@@ -1,0 +1,266 @@
+[
+  {
+    "movie": {
+      "id": 1
+    },
+    "auditorium": {
+      "id": 1
+    },
+    "showtime": {
+      "start": "2026-01-01T16:00:00.000Z",
+      "end": "2026-01-01T18:10:00.000Z"
+    },
+    "seatVacancies": [
+      [false, false, true],
+      [false, true, false],
+      [false, true, false, false]
+    ],
+    "prices": {
+      "child": 5.10,
+      "adult": 15.20,
+      "senior": 10.30
+    }
+  },
+  {
+    "movie": {
+      "id": 1
+    },
+    "auditorium": {
+      "id": 1
+    },
+    "showtime": {
+      "start": "2026-01-01T18:30:00.000Z",
+      "end": "2026-01-01T20:40:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true, true],
+      [true, true, true],
+      [true, true, true, true]
+    ],
+    "prices": {
+      "child": 5.30,
+      "adult": 15.25,
+      "senior": 10.85
+    }
+  },
+  {
+    "movie": {
+      "id": 3
+    },
+    "auditorium": {
+      "id": 1
+    },
+    "showtime": {
+      "start": "2026-01-01T21:00:00.000Z",
+      "end": "2026-01-01T23:35:00.000Z"
+    },
+    "seatVacancies": [
+      [true, false, true],
+      [false, false, false],
+      [true, true, false, false]
+    ],
+    "prices": {
+      "child": 5.45,
+      "adult": 15.80,
+      "senior": 10.90
+    }
+  },
+  {
+    "movie": {
+      "id": 4
+    },
+    "auditorium": {
+      "id": 1
+    },
+    "showtime": {
+      "start": "2026-01-01T23:45:00.000Z",
+      "end": "2026-01-01T01:46:00.000Z"
+    },
+    "seatVacancies": [
+      [false, true, false],
+      [false, false, false],
+      [true, true, true, true]
+    ],
+    "prices": {
+      "child": 15.05,
+      "adult": 25.10,
+      "senior": 20.05
+    }
+  },
+  {
+    "movie": {
+      "id": 5
+    },
+    "auditorium": {
+      "id": 2
+    },
+    "showtime": {
+      "start": "2026-01-03T16:00:00.000Z",
+      "end": "2026-01-03T17:41:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true],
+      [true, false],
+      [false]
+    ],
+    "prices": {
+      "child": 5.30,
+      "adult": 15.10,
+      "senior": 10.45
+    }
+  },
+  {
+    "movie": {
+      "id": 5
+    },
+    "auditorium": {
+      "id": 2
+    },
+    "showtime": {
+      "start": "2026-01-03T18:00:00.000Z",
+      "end": "2026-01-03T19:41:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true],
+      [true, true],
+      [true]
+    ],
+    "prices": {
+      "child": 5.15,
+      "adult": 15.25,
+      "senior": 10.50
+    }
+  },
+  {
+    "movie": {
+      "id": 3
+    },
+    "auditorium": {
+      "id": 2
+    },
+    "showtime": {
+      "start": "2026-01-01T20:00:00.000Z",
+      "end": "2026-01-01T22:35:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true],
+      [true, true],
+      [true]
+    ],
+    "prices": {
+      "child": 10.90,
+      "adult": 20.60,
+      "senior": 15.35
+    }
+  },
+  {
+    "movie": {
+      "id": 4
+    },
+    "auditorium": {
+      "id": 3
+    },
+    "showtime": {
+      "start": "2026-01-02T16:00:00.000Z",
+      "end": "2026-01-02T18:01:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true, true],
+      [true, true, false, true],
+      [true, true, true, true, true]
+    ],
+    "prices": {
+      "child": 5.00,
+      "adult": 15.50,
+      "senior": 10.40
+    }
+  },
+  {
+    "movie": {
+      "id": 2
+    },
+    "auditorium": {
+      "id": 3
+    },
+    "showtime": {
+      "start": "2026-01-02T18:20:00.000Z",
+      "end": "2026-01-02T20:16:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true, true],
+      [true, true, true, true],
+      [true, true, true, true, true]
+    ],
+    "prices": {
+      "child": 5.50,
+      "adult": 15.75,
+      "senior": 10.20
+    }
+  },
+  {
+    "movie": {
+      "id": 2
+    },
+    "auditorium": {
+      "id": 3
+    },
+    "showtime": {
+      "start": "2026-01-04T20:30:00.000Z",
+      "end": "2026-01-04T22:26:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true, true],
+      [true, true, true, true],
+      [true, true, true, true, true]
+    ],
+    "prices": {
+      "child": 15.25,
+      "adult": 30.00,
+      "senior": 25.70
+    }
+  },
+  {
+    "movie": {
+      "id": 5
+    },
+    "auditorium": {
+      "id": 3
+    },
+    "showtime": {
+      "start": "2026-01-05T22:45:00.000Z",
+      "end": "2026-01-05T00:26:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true, true],
+      [true, true, true, true],
+      [true, true, true, true, true]
+    ],
+    "prices": {
+      "child": 12.50,
+      "adult": 25.00,
+      "senior": 20.00
+    }
+  },
+  {
+    "movie": {
+      "id": 6
+    },
+    "auditorium": {
+      "id": 3
+    },
+    "showtime": {
+      "start": "2026-01-09T19:00:00.000Z",
+      "end": "2026-01-09T21:13:00.000Z"
+    },
+    "seatVacancies": [
+      [true, true, true],
+      [true, true, true, true],
+      [true, true, true, true, true]
+    ],
+    "prices": {
+      "child": 14.50,
+      "adult": 28.00,
+      "senior": 24.00
+    }
+  }
+]

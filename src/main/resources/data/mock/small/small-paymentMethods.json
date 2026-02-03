@@ -1,0 +1,62 @@
+[
+  {
+    "number": "4916507601673048",
+    "cardholder": {
+      "id": 2
+    },
+    "type": "CREDIT",
+    "expirationDate": "2027-09-01",
+    "billingAddress": {
+      "addressLine1": "1410 Stardew Way",
+      "addressLine2": "Unit 8",
+      "city": "Roswell",
+      "state": "New Mexico",
+      "zipCode": "77776"
+    }
+  },
+  {
+    "number": "4024007101046067",
+    "cardholder": {
+      "id": 3
+    },
+    "type": "CREDIT",
+    "expirationDate": "2026-04-01",
+    "billingAddress": {
+      "addressLine1": "651 Alocasia Ave",
+      "addressLine2": "",
+      "city": "Plant",
+      "state": "California",
+      "zipCode": "31675"
+    }
+  },
+  {
+    "number": "4663479210595837",
+    "cardholder": {
+      "id": 3
+    },
+    "type": "DEBIT",
+    "expirationDate": "2025-12-01",
+    "billingAddress": {
+      "addressLine1": "651 Alocasia Ave",
+      "addressLine2": "",
+      "city": "Plant",
+      "state": "California",
+      "zipCode": "31675"
+    }
+  },
+  {
+    "number": "4532837869446777",
+    "cardholder": {
+      "id": 3
+    },
+    "type": "DEBIT",
+    "expirationDate": "2027-06-01",
+    "billingAddress": {
+      "addressLine1": "420 Begonia Blvd",
+      "addressLine2": "Unit 5",
+      "city": "Plant",
+      "state": "California",
+      "zipCode": "31675"
+    }
+  }
+]

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+	<meta charset="UTF-8">
+	<title>CSCI Cinemas</title>
+	<!-- Tailwind CSS via CDN -->
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="/css/dark-theme.css">
+	<link rel="icon" type="image/x-icon" th:href="@{/images/CSCI-Cinemas-Logo-(Red).ico}">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+	<!-- Navbar -->
+	<div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+	<!-- Main Content -->
+	<main class="flex-grow">
+
+		<!-- Top image -->
+		<div class="relative w-full">
+			<img th:src="@{/images/Movie-Theater-Banner.png}" alt="Banner" class="w-full h-[20%] max-h-[400px] object-cover" />
+			<div class="absolute inset-0 flex flex-col items-center justify-center gap-2">
+				<h1 class="text-white text-5xl font-bold">Welcome to CSCI Cinemas</h1>
+				<h2 class="text-white text-lg"><i>Home of the sharpest scenes you'll C</i></h2>
+
+				<!-- Search Bar -->
+				<form class="flex gap-2 mt-4" th:action="@{movies/browse}" method="get">
+          <label>
+            <input class="px-3 py-2 rounded-lg" type="search" id="search-input" name="query" placeholder="Search movies..." />
+          </label>
+          <button class="px-6 py-2 rounded-lg btn" type="submit">Search</button>
+				</form>
+			</div>
+		</div>
+
+		<!-- Movie Sections -->
+		<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mx-auto w-[70%] py-8 pb-16">
+
+			<!-- Playing Now -->
+			<section class="panel px-6 pb-6">
+				<h2 class="text-2xl font-semibold mb-4 text-center pt-4">Playing Now</h2>
+				<div class="flex flex-col gap-8">
+					<!-- Movie Cards -->
+					<div th:each="movie : ${now_playing}" class="inner-panel">
+						<iframe class="w-full h-full rounded-lg mb-3 aspect-video" th:src="${movie.getTrailerVidUrl()}"
+							title="Movie Trailer"
+							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+							allowfullscreen>
+						</iframe>
+						<div class="flex items-center justify-between px-4 pb-3">
+							<div>
+								<h3 class="text-lg font-medium" th:text="${movie.getTitle()}">Movie Title</h3>
+								<p class="text-sm muted" th:text="${movie.getRatingString()}">Rating</p>
+							</div>
+							<a th:href="@{/movie/details(movieId=${movie.id})}"
+								class="px-4 py-2 rounded-lg btn whitespace-nowrap">
+								Book Tickets
+							</a>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Coming Soon -->
+			<section class="panel px-6 pb-6">
+				<h2 class="text-2xl font-semibold mb-4 text-center pt-4">Coming Soon</h2>
+				<div class="flex flex-col gap-8">
+
+					<!-- Movie Cards -->
+					<div th:each="movie : ${coming_soon}" class="inner-panel">
+						<iframe class="w-full h-full rounded-lg mb-3 aspect-video" th:src="${movie.getTrailerVidUrl()}"
+							title="Movie Trailer"
+							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+							allowfullscreen>
+						</iframe>
+						<div class="flex items-center justify-between px-4 pb-3">
+							<div>
+								<h3 class="text-lg font-medium" th:text="${movie.getTitle()}">Movie Title</h3>
+								<p class="text-sm muted" th:text="${movie.getRatingString()}">Rating</p>
+							</div>
+							<a th:href="@{/movie/details(movieId=${movie.id})}"
+								class="px-4 py-2 rounded-lg btn whitespace-nowrap">
+								Book Tickets
+							</a>
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<!-- Footer -->
+	<div th:replace="~{web/fragments/footer :: footer}"></div>
+
+</body>
+
+</html>

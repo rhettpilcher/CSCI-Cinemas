@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Auditorium 1",
+    "seats": [
+      ["A1", "A2", "A3"],
+      ["B1", "B2", "B3"],
+      ["C1", "C2", "C3", "C4"]
+    ],
+    "capacity": 10,
+    "available": true
+  },
+  {
+    "name": "Auditorium 2",
+    "seats": [
+      ["A1", "A2"],
+      ["B1", "B2"],
+      ["C1"]
+    ],
+    "capacity": 5,
+    "available": true
+  },
+  {
+    "name": "Auditorium 3",
+    "seats": [
+      ["A1", "A2", "A3"],
+      ["B1", "B2", "B3", "B4"],
+      ["C1", "C2", "C3", "C4", "C5"]
+    ],
+    "capacity": 12,
+    "available": true
+  }
+]

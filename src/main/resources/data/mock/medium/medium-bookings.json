@@ -1,0 +1,86 @@
+[
+  {
+    "showing": {
+      "id": 1
+    },
+    "paymentMethod": {
+      "id": 1
+    },
+    "purchaser": {
+      "id": 2
+    },
+    "completed": "2026-01-01T15:35:47.000Z",
+    "promotionUsed": {}
+  },
+  {
+    "showing": {
+      "id": 1
+    },
+    "paymentMethod": {
+      "id": 2
+    },
+    "purchaser": {
+      "id": 3
+    },
+    "completed": "2026-01-02T08:14:15.000Z",
+    "promotionUsed": {}
+  },
+  {
+    "showing": {
+      "id": 4
+    },
+    "paymentMethod": {
+      "id": 1
+    },
+    "purchaser": {
+      "id": 2
+    },
+    "completed": "2026-01-01T02:11:59.000Z",
+    "promotionUsed": {
+      "id": 2
+    }
+  },
+  {
+    "showing": {
+      "id": 8
+    },
+    "paymentMethod": {
+      "id": 3
+    },
+    "purchaser": {
+      "id": 3
+    },
+    "completed": "2025-12-15T13:01:04.000Z",
+    "promotionUsed": {
+      "id": 2
+    }
+  },
+  {
+    "showing": {
+      "id": 6
+    },
+    "paymentMethod": {
+      "id": 1
+    },
+    "purchaser": {
+      "id": 2
+    },
+    "completed": "2025-12-24T04:19:55.000Z",
+    "promotionUsed": {
+      "id": 3
+    }
+  },
+  {
+    "showing": {
+      "id": 3
+    },
+    "paymentMethod": {
+      "id": 4
+    },
+    "purchaser": {
+      "id": 3
+    },
+    "completed": "2025-12-30T10:12:05.000Z",
+    "promotionUsed": {}
+  }
+]

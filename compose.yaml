@@ -1,0 +1,10 @@
+services:
+  mysql:
+    container_name: 'csci-cinemas-db'
+    image: 'mysql:latest'
+    environment:
+      - 'MYSQL_DATABASE=csci-cinemas-db'
+      - 'MYSQL_ROOT_PASSWORD=MySQLRootPW'
+      - 'MYSQL_USER=root'
+    ports:
+      - '3306'

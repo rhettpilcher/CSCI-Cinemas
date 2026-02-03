@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Create Account | CSCI Cinemas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/dark-theme.css">
+  <link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+  <!-- Main Content -->
+  <main class="flex-grow px-6 py-8">
+    <!-- Create Account Page -->
+    <form th:action="@{/api/account/create}" method="post">
+      <div class="max-w-3xl mx-auto space-y-6">
+
+        <!-- Account Information -->
+        <div class="panel rounded-lg shadow p-6 space-y-4">
+          <h3 class="text-lg font-semibold mb-2">Account Information</h3>
+
+          <div>
+            <label for="email" class="block mb-1 text-sm font-medium">Email<span style="color: var(--accent)">*</span>
+            </label>
+            <input id="email" type="email" name="email" placeholder="Email" class="w-full rounded-lg px-3 py-2" required
+              maxlength="64" />
+          </div>
+
+          <div>
+            <label for="full-name" class="block mb-1 text-sm font-medium">Full Name<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="full-name" type="text" name="name" placeholder="Full Name" class="w-full rounded-lg px-3 py-2"
+              required maxlength="64" />
+          </div>
+
+          <div>
+            <label for="phone-number" class="block mb-1 text-sm font-medium">Phone<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="phone-number" type="text" pattern="[0-9]{10,11}" name="phone" placeholder="10–11 digits"
+              class="w-full rounded-lg px-3 py-2" required minlength="10" maxlength="11" />
+          </div>
+
+          <div>
+            <label for="password" class="block mb-1 text-sm font-medium">Password<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="password" type="password" name="password" placeholder="Password"
+              class="w-full rounded-lg px-3 py-2" required maxlength="64" />
+            <!-- Password Requirements -->
+            <div id="passwordRequirements" class="pw-req-list space-y-1">
+              <div id="pw-req-length" class="pw-req not-met"><span class="icon">✗</span><span>At least 8
+                  characters</span></div>
+              <div id="pw-req-numbers" class="pw-req not-met"><span class="icon">✗</span><span>At least 2 numbers</span>
+              </div>
+              <div id="pw-req-symbols" class="pw-req not-met"><span class="icon">✗</span><span>At least 2 symbols</span>
+              </div>
+              <div id="pw-req-uppercase" class="pw-req not-met"><span class="icon">✗</span><span>At least 2 capital
+                  letters</span></div>
+              <div id="pw-req-lowercase" class="pw-req not-met"><span class="icon">✗</span><span>At least 2 lowercase
+                  letters</span></div>
+            </div>
+          </div>
+
+          <div class="w-full flex items-center gap-2">
+            <input id="enroll-in-promos" type="checkbox" name="enrolledInPromos" checked />
+            <label for="enroll-in-promos" class="text-sm">Receive Promotional Emails</label>
+            <!-- th:field="*{enrolledInPromos}" -->
+          </div>
+
+          <div class="w-full flex items-center gap-2 mt-2">
+            <input id="add-home-address" type="checkbox" name="addHomeAddress" />
+            <label for="add-home-address" class="text-sm">Add Home Address</label>
+          </div>
+
+          <div class="w-full flex items-center gap-2 mt-2">
+            <input id="add-payment-method" type="checkbox" name="addPaymentMethod" />
+            <label for="add-payment-method" class="text-sm">Add Payment Method</label>
+          </div>
+        </div>
+
+        <!-- Home Address Section (toggled by Add Home Address) -->
+        <div id="homeAddressSection" class="panel rounded-lg shadow p-6 space-y-4 hidden">
+          <h3 class="text-lg font-semibold mb-2">Home Address</h3>
+          <div>
+            <label for="address-line-1" class="block mb-1 text-sm font-medium">Address Line 1<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="address-line-1" type="text" name="hLine1" placeholder="Address Line 1"
+              class="w-full rounded-lg px-3 py-2" maxlength="64" />
+          </div>
+
+          <div>
+            <label for="address-line-2" class="block mb-1 text-sm font-medium">Address Line 2
+            </label>
+            <input id="address-line-2" type="text" name="hLine2" placeholder="Address Line 2"
+              class="w-full rounded-lg px-3 py-2" maxlength="32" />
+          </div>
+
+          <div>
+            <label for="address-city" class="block mb-1 text-sm font-medium">City<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="address-city" type="text" name="hCity" placeholder="City" class="w-full rounded-lg px-3 py-2"
+              maxlength="32" />
+          </div>
+
+          <div>
+            <label for="address-state" class="block mb-1 text-sm font-medium">State<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <select id="address-state" name="hState" class="w-full rounded-lg px-3 py-2">
+              <option value="" disabled selected>Select a state...</option>
+              <option value="Alabama">Alabama</option>
+              <option value="Alaska">Alaska</option>
+              <option value="Arizona">Arizona</option>
+              <option value="Arkansas">Arkansas</option>
+              <option value="California">California</option>
+              <option value="Colorado">Colorado</option>
+              <option value="Connecticut">Connecticut</option>
+              <option value="Delaware">Delaware</option>
+              <option value="Florida">Florida</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Hawaii">Hawaii</option>
+              <option value="Idaho">Idaho</option>
+              <option value="Illinois">Illinois</option>
+              <option value="Indiana">Indiana</option>
+              <option value="Iowa">Iowa</option>
+              <option value="Kansas">Kansas</option>
+              <option value="Kentucky">Kentucky</option>
+              <option value="Louisiana">Louisiana</option>
+              <option value="Maine">Maine</option>
+              <option value="Maryland">Maryland</option>
+              <option value="Massachusetts">Massachusetts</option>
+              <option value="Michigan">Michigan</option>
+              <option value="Minnesota">Minnesota</option>
+              <option value="Mississippi">Mississippi</option>
+              <option value="Missouri">Missouri</option>
+              <option value="Montana">Montana</option>
+              <option value="Nebraska">Nebraska</option>
+              <option value="Nevada">Nevada</option>
+              <option value="New Hampshire">New Hampshire</option>
+              <option value="New Jersey">New Jersey</option>
+              <option value="New Mexico">New Mexico</option>
+              <option value="New York">New York</option>
+              <option value="North Carolina">North Carolina</option>
+              <option value="North Dakota">North Dakota</option>
+              <option value="Ohio">Ohio</option>
+              <option value="Oklahoma">Oklahoma</option>
+              <option value="Oregon">Oregon</option>
+              <option value="Pennsylvania">Pennsylvania</option>
+              <option value="Rhode Island">Rhode Island</option>
+              <option value="South Carolina">South Carolina</option>
+              <option value="South Dakota">South Dakota</option>
+              <option value="Tennessee">Tennessee</option>
+              <option value="Texas">Texas</option>
+              <option value="Utah">Utah</option>
+              <option value="Vermont">Vermont</option>
+              <option value="Virginia">Virginia</option>
+              <option value="Washington">Washington</option>
+              <option value="West Virginia">West Virginia</option>
+              <option value="Wisconsin">Wisconsin</option>
+              <option value="Wyoming">Wyoming</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="address-zip" class="block mb-1 text-sm font-medium">ZIP Code<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="address-zip" type="number" min="00501" max="99950" name="hZip" placeholder="ZIP"
+              class="w-full rounded-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <!-- Payment Method Section (toggled by Add Payment Method) -->
+        <div id="paymentSection" class="panel rounded-lg shadow p-6 space-y-4 hidden">
+          <div class="flex items-center gap-2 mb-4">
+            <input type="checkbox" id="copy-address" />
+            <label for="copy-address" class="text-sm">Use home address for billing</label>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">Payment Information</h3>
+
+          <!-- Card Information -->
+          <h4 class="font-semibold mb-2">Card Details</h4>
+          <div class="flex gap-2">
+            <div class="w-1/4">
+              <label for="pm-type" class="block mb-1 text-sm font-medium">Type<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <select id="pm-type" name="cType" class="w-full rounded-lg px-3 py-2">
+                <option value="" disabled selected hidden>Card Type</option>
+                <option value="DEBIT">Debit</option>
+                <option value="CREDIT">Credit</option>
+              </select>
+            </div>
+
+            <div class="w-1/4">
+              <label for="pm-num" class="block mb-1 text-sm font-medium">Card Number<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="pm-num" type="text" pattern="[\d\s]*" name="cNum" placeholder="16 digits" class="w-full rounded-lg px-3 py-2" minlength="13" maxlength="19" />
+            </div>
+
+            <div class="w-1/4">
+              <label for="pm-exp-month" class="block mb-1 text-sm font-medium">Expiration Month<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="pm-exp-month" type="number" min="1" max="12" name="cExpMonth" placeholder="MM"
+                class="w-full rounded-lg px-3 py-2" />
+            </div>
+
+            <div class="w-1/4">
+              <label for="pm-exp-year" class="block mb-1 text-sm font-medium">Expiration Year<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="pm-exp-year" type="number" min="2025" name="cExpYear" placeholder="YYYY"
+                class="w-full rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <!-- Billing Address -->
+          <h4 class="text-lg font-semibold mb-2">Billing Address</h4>
+          <div>
+            <label for="pm-address-line-1" class="block mb-1 text-sm font-medium">Address Line 1<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="pm-address-line-1" type="text" name="cLine1" placeholder="Address Line 1"
+              class="w-full rounded-lg px-3 py-2" />
+          </div>
+
+          <div>
+            <label for="pm-address-line-2" class="block mb-1 text-sm font-medium">Address Line 2
+            </label>
+            <input id="pm-address-line-2" type="text" name="cLine2" placeholder="Address Line 2"
+              class="w-full rounded-lg px-3 py-2" />
+          </div>
+
+          <div>
+            <label for="pm-address-city" class="block mb-1 text-sm font-medium">City<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="pm-address-city" type="text" name="cCity" placeholder="City"
+              class="w-full rounded-lg px-3 py-2" />
+          </div>
+
+          <div>
+            <label for="pm-address-state" class="block mb-1 text-sm font-medium">State<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <select id="pm-address-state" name="cState" class="w-full rounded-lg px-3 py-2">
+              <option value="" disabled selected>Select a state...</option>
+              <option value="Alabama">Alabama</option>
+              <option value="Alaska">Alaska</option>
+              <option value="Arizona">Arizona</option>
+              <option value="Arkansas">Arkansas</option>
+              <option value="California">California</option>
+              <option value="Colorado">Colorado</option>
+              <option value="Connecticut">Connecticut</option>
+              <option value="Delaware">Delaware</option>
+              <option value="Florida">Florida</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Hawaii">Hawaii</option>
+              <option value="Idaho">Idaho</option>
+              <option value="Illinois">Illinois</option>
+              <option value="Indiana">Indiana</option>
+              <option value="Iowa">Iowa</option>
+              <option value="Kansas">Kansas</option>
+              <option value="Kentucky">Kentucky</option>
+              <option value="Louisiana">Louisiana</option>
+              <option value="Maine">Maine</option>
+              <option value="Maryland">Maryland</option>
+              <option value="Massachusetts">Massachusetts</option>
+              <option value="Michigan">Michigan</option>
+              <option value="Minnesota">Minnesota</option>
+              <option value="Mississippi">Mississippi</option>
+              <option value="Missouri">Missouri</option>
+              <option value="Montana">Montana</option>
+              <option value="Nebraska">Nebraska</option>
+              <option value="Nevada">Nevada</option>
+              <option value="New Hampshire">New Hampshire</option>
+              <option value="New Jersey">New Jersey</option>
+              <option value="New Mexico">New Mexico</option>
+              <option value="New York">New York</option>
+              <option value="North Carolina">North Carolina</option>
+              <option value="North Dakota">North Dakota</option>
+              <option value="Ohio">Ohio</option>
+              <option value="Oklahoma">Oklahoma</option>
+              <option value="Oregon">Oregon</option>
+              <option value="Pennsylvania">Pennsylvania</option>
+              <option value="Rhode Island">Rhode Island</option>
+              <option value="South Carolina">South Carolina</option>
+              <option value="South Dakota">South Dakota</option>
+              <option value="Tennessee">Tennessee</option>
+              <option value="Texas">Texas</option>
+              <option value="Utah">Utah</option>
+              <option value="Vermont">Vermont</option>
+              <option value="Virginia">Virginia</option>
+              <option value="Washington">Washington</option>
+              <option value="West Virginia">West Virginia</option>
+              <option value="Wisconsin">Wisconsin</option>
+              <option value="Wyoming">Wyoming</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="pm-address-zip" class="block mb-1 text-sm font-medium">ZIP Code<span
+                style="color: var(--accent)">*</span>
+            </label>
+            <input id="pm-address-zip" type="number" min="00501" max="99950" name="cZip" placeholder="ZIP"
+              class="w-full rounded-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <!-- Create Button -->
+        <div class="text-center">
+          <button type="submit" class="px-8 py-3 rounded-lg btn">
+            Create Account
+          </button>
+        </div>
+
+      </div>
+    </form>
+
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{web/fragments/footer :: footer}"></div>
+
+  <script>
+    (function () {
+      const passwordInput = document.getElementById('password');
+      const submitBtn = document.querySelector('form button[type="submit"]');
+      const homeAddressToggle = document.getElementById('add-home-address');
+      const homeAddressSection = document.getElementById('homeAddressSection');
+      const paymentToggle = document.getElementById('add-payment-method');
+      const paymentSection = document.getElementById('paymentSection');
+      const paymentFields = [
+        document.getElementById('pm-type'),
+        document.getElementById('pm-num'),
+        document.getElementById('pm-exp-month'),
+        document.getElementById('pm-exp-year')
+      ];
+      // Individual payment inputs for validation clearing
+      const expMonthInput = document.getElementById('pm-exp-month');
+      const expYearInput = document.getElementById('pm-exp-year');
+      // Payment required fields
+      const paymentRequiredFields = [
+        document.getElementById('pm-type'),
+        document.getElementById('pm-num'),
+        document.getElementById('pm-exp-month'),
+        document.getElementById('pm-exp-year'),
+        document.getElementById('pm-address-line-1'),
+        document.getElementById('pm-address-city'),
+        document.getElementById('pm-address-state'),
+        document.getElementById('pm-address-zip')
+      ];
+      const phoneInput = document.getElementById('phone-number');
+      // Home address required fields
+      const homeAddressRequiredFields = [
+        document.getElementById('address-line-1'),
+        document.getElementById('address-city'),
+        document.getElementById('address-state'),
+        document.getElementById('address-zip')
+      ];
+
+      // Password Strength
+      if (!passwordInput || !submitBtn) return;
+
+      const reqs = {
+        length: { el: document.getElementById('pw-req-length'), test: pw => pw.length >= 8 },
+        numbers: { el: document.getElementById('pw-req-numbers'), test: pw => (pw.match(/[0-9]/g) || []).length >= 2 },
+        symbols: { el: document.getElementById('pw-req-symbols'), test: pw => (pw.match(/[!@#$%^&*()_\-+=\[\]{};:'".,<>/?\\|]/g) || []).length >= 2 },
+        uppercase: { el: document.getElementById('pw-req-uppercase'), test: pw => (pw.match(/[A-Z]/g) || []).length >= 2 },
+        lowercase: { el: document.getElementById('pw-req-lowercase'), test: pw => (pw.match(/[a-z]/g) || []).length >= 2 }
+      };
+
+      function evaluate() {
+        const pw = passwordInput.value || '';
+        let allGood = true;
+        Object.values(reqs).forEach(r => {
+          const passed = r.test(pw);
+          if (passed) {
+            r.el.classList.remove('not-met');
+            r.el.classList.add('met');
+            r.el.querySelector('.icon').textContent = '✓';
+          } else {
+            r.el.classList.add('not-met');
+            r.el.classList.remove('met');
+            r.el.querySelector('.icon').textContent = '✗';
+            allGood = false;
+          }
+        });
+        submitBtn.disabled = !allGood;
+        if (!allGood) {
+          passwordInput.setCustomValidity('Password does not meet all strength requirements.');
+        } else {
+          passwordInput.setCustomValidity('');
+        }
+      }
+
+      // Home Address Section Toggle
+      function updateHomeAddressSection() {
+        const active = homeAddressToggle && homeAddressToggle.checked;
+        if (homeAddressSection) {
+          homeAddressSection.classList.toggle('hidden', !active);
+        }
+        // Toggle required attributes only when active
+        homeAddressRequiredFields.forEach(el => {
+          if (!el) return;
+          el.required = !!active;
+        });
+      }
+
+      // Payment Section Toggle
+      function updatePaymentSection() {
+        const active = paymentToggle && paymentToggle.checked;
+        if (paymentSection) {
+          paymentSection.classList.toggle('hidden', !active);
+        }
+        // Toggle required for all payment fields
+        paymentRequiredFields.forEach(el => {
+          if (!el) return;
+          el.required = !!active;
+        });
+
+        const addr2 = document.getElementById('pm-address-line-2');
+        if (addr2) addr2.required = false;
+
+        // When hiding payment section, clear any lingering custom validity messages
+        if (!active) {
+          paymentFields.forEach(el => el && el.setCustomValidity && el.setCustomValidity(''));
+          if (expMonthInput) expMonthInput.setCustomValidity('');
+          if (expYearInput) expYearInput.setCustomValidity('');
+        }
+      }
+
+      // Payment validation (only when payment section active)
+      function validatePaymentFields(e) {
+        if (!(paymentToggle && paymentToggle.checked)) return true; // skip if not active
+        const cardInput = document.getElementById('pm-num');
+        const expMonthInput = document.getElementById('pm-exp-month');
+        const expYearInput = document.getElementById('pm-exp-year');
+        if (!cardInput || !expMonthInput || !expYearInput) return true;
+
+        // Clear previous validity
+        [cardInput, expMonthInput, expYearInput].forEach(el => el.setCustomValidity(''));
+
+        //Validate card number
+        const rawNumber = cardInput.value.replace(/\D/g, '');
+        if (rawNumber.length < 13 || rawNumber.length > 19) {
+          cardInput.setCustomValidity('Card number must be between 13 and 19 digits.');
+          cardInput.reportValidity();
+          e.preventDefault();
+          return false;
+        }
+
+        // Basic Luhn check for card number
+        const digits = cardNumber.replace(/\D/g, '');
+        let sum = 0;
+        let doubleDigit = false;
+
+        for (let i = digits.length - 1; i >= 0; i--) {
+            let digit = parseInt(digits[i]);
+            if (doubleDigit) {
+                digit *= 2;
+                if (digit > 9) digit -= 9;
+            }
+            sum += digit;
+            doubleDigit = !doubleDigit;
+        }
+
+        return sum % 10 === 0;
+
+        if (sum % 10 !== 0) {
+            cardInput.setCustomValidity('Invalid card number. Please check and try again.');
+            cardInput.reportValidity();
+            e.preventDefault();
+            return false;
+        }
+
+
+        // Get current date
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear();
+        const currentMonth = currentDate.getMonth() + 1;
+
+        // Get expiration values
+        const expMonth = parseInt(expMonthInput.value);
+        const expYear = parseInt(expYearInput.value);
+
+        // Check if card is expired
+        if (expYear === currentYear && expMonth < currentMonth) {
+          expMonthInput.setCustomValidity('This card has already expired.');
+          expMonthInput.reportValidity();
+          e.preventDefault();
+          return false;
+        }
+
+        return true;
+      }
+
+      // Form submit
+      const accountForm = document.querySelector('form[th\\:action="@{/api/account/create}"]') || document.querySelector('main form');
+      if (accountForm) {
+        accountForm.addEventListener('submit', (e) => {
+          if (!validatePaymentFields(e)) return; // payment validation failed
+        });
+      }
+
+      // Clear custom validity as user edits month/year
+      if (expMonthInput) {
+        expMonthInput.addEventListener('input', () => expMonthInput.setCustomValidity(''));
+        expMonthInput.addEventListener('change', () => expMonthInput.setCustomValidity(''));
+      }
+      if (expYearInput) {
+        expYearInput.addEventListener('input', () => expYearInput.setCustomValidity(''));
+        expYearInput.addEventListener('change', () => expYearInput.setCustomValidity(''));
+      }
+
+      if (homeAddressToggle) {
+        homeAddressToggle.addEventListener('change', updateHomeAddressSection);
+      }
+
+      if (paymentToggle) {
+        paymentToggle.addEventListener('change', updatePaymentSection);
+      }
+
+      passwordInput.addEventListener('input', evaluate);
+      evaluate();
+      updateHomeAddressSection();
+      updatePaymentSection();
+    })();
+
+    document.getElementById("copy-address").addEventListener("change", function () {
+    const copy = this.checked;
+
+    const home = {
+        line1: document.getElementById("address-line-1").value,
+        city: document.getElementById("address-city").value,
+        state: document.getElementById("address-state").value,
+        zip: document.getElementById("address-zip").value
+    };
+
+    const billing = {
+        line1: document.getElementById("pm-address-line-1"),
+        city: document.getElementById("pm-address-city"),
+        state: document.getElementById("pm-address-state"),
+        zip: document.getElementById("pm-address-zip")
+    };
+
+    if (copy) {
+        billing.line1.value = home.line1;
+        billing.city.value = home.city;
+        billing.state.value = home.state;
+        billing.zip.value = home.zip;
+    } else {
+        billing.line1.value = '';
+        billing.city.value = '';
+        billing.state.value = '';
+        billing.zip.value = '';
+    }
+});
+
+  </script>
+
+</body>
+
+</html>

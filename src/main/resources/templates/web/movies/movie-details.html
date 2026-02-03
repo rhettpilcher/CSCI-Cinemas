@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Movie Details | CSCI Cinemas</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="/css/dark-theme.css">
+	<link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+	<!-- Navbar -->
+	<div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+	<!-- Main Content -->
+	<main class="flex-grow px-6 py-8 max-w-6xl mx-auto space-y-6">
+    <!-- Top bar with back arrow + title -->
+		<div class="flex items-center gap-2 mb-6">
+			<button type="button" onclick="window.history.back()" class="btn-danger rounded-lg px-2 py-1">←</button>
+			<h1 class="text-2xl font-bold" th:text="${movie.title}">Movie Title</h1>
+
+			<!-- ADMIN: edit toggle button -->
+			<button
+				th:if="${user != null and user.role == T(com.csci4050.csci_cinemas.model.data.embeddable.UserRole).ADMIN}"
+				id="toggleEditBtn" onclick="toggleEditMovie()" class="ml-3 px-3 py-1 rounded-lg btn text-sm">Edit Movie</button>
+
+			<!-- ADMIN: delete movie button -->
+			<form sec:authorize="hasRole('ROLE_ADMIN')" th:action="@{/api/admin/movie/delete(movieId=${movie.id})}"
+				method="post" onsubmit="return confirm('Delete this movie? This action cannot be undone.');">
+				<input type="hidden" name="movieId" th:value="${movie.id}">
+				<button type="submit" class="px-3 py-1 rounded-lg btn-danger text-sm">Delete Movie</button>
+			</form>
+		</div>
+
+		<!-- ADMIN: Inline Edit Movie -->
+		<form sec:authorize="hasRole('ROLE_ADMIN')" id="movieEditForm"
+			class="panel rounded-lg p-6 mb-8 space-y-4 shadow hidden"
+			th:action="@{/api/admin/movie/edit(movieId=${movie.id})}" method="post" th:object="${movie}">
+			<!-- Title -->
+			<div>
+				<label for="title" class="block text-sm font-medium mb-1">Title<span
+            style="color: var(--accent)">*</span></label>
+				<input type="text" maxlength="64" id="title" name="title" th:field="*{title}"
+					class="w-full rounded-lg px-3 py-2">
+			</div>
+
+			<!-- Genres & MPAA -->
+			<div class="grid md:grid-cols-2 gap-4">
+				<!-- Genres multiselect dropdown -->
+				<div>
+					<label class="block text-sm font-medium mb-1">Genres<span
+              style="color: var(--accent)">*</span></label>
+					<div class="relative">
+						<button type="button" id="genreDropdownBtn"
+							class="w-full text-left rounded-lg px-3 py-2 dropdown flex justify-between items-center">
+							<span id="selectedGenresText">Select genres...</span>
+							<span class="muted">▼</span>
+						</button>
+						<div id="genreDropdown"
+							class="hidden absolute z-10 mt-1 w-full dropdown rounded-lg shadow-lg max-h-60 overflow-y-auto">
+							<div th:if="${movieGenres != null}" class="p-2 space-y-1">
+								<label th:each="g : ${movieGenres}"
+									class="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-lg dropdown-item">
+									<input type="checkbox" class="genreBox" th:value="${g}"
+										th:checked="${#lists.contains(movie.genres, T(com.csci4050.csci_cinemas.model.data.embeddable.MovieGenre).forValue(g))}">
+									<span th:text="${g}" class="select-none">Genre</span>
+								</label>
+							</div>
+							<label for="genres" class="block mb-1 text-sm font-medium">Genres</label>
+							<input id="genres" th:if="${movieGenres == null}" name="genres" th:value="${movie.genres}"
+								class="w-full rounded-lg px-3 py-2 m-2" placeholder="Action|Drama|…">
+						</div>
+						<input type="hidden" name="genres" id="genresField">
+					</div>
+				</div>
+
+				<!-- MPAA Rating -->
+				<div>
+					<label for="rating" class="block text-sm font-medium mb-1">MPAA Rating<span
+              style="color: var(--accent)">*</span></label>
+					<select th:field="*{mpaaRating}" name="type" id="rating"
+						class="w-full rounded-lg px-3 py-2 dropdown" required>
+						<option th:each="r : ${T(com.csci4050.csci_cinemas.model.data.embeddable.MpaaRating).values()}"
+							th:value="${r}" th:text="${r.toValue()}"></option>
+					</select>
+				</div>
+			</div>
+
+			<!-- Cast / Director / Producer -->
+			<div class="grid md:grid-cols-3 gap-4">
+				<div>
+					<label for="castString" class="block text-sm font-medium mb-1">Cast</label>
+					<input id="castString" name="castString" th:value="${castString}"
+						class="w-full rounded-lg px-3 py-2">
+					<p class="text-xs muted mt-1">Delimit actor names with commas...</p>
+				</div>
+				<div>
+					<label for="director" class="block text-sm font-medium mb-1">Director</label>
+					<input id="director" name="director" th:field="*{director}" class="w-full rounded-lg px-3 py-2">
+				</div>
+				<div>
+					<label for="producer" class="block text-sm font-medium mb-1">Producer</label>
+					<input id="producer" name="producer" th:field="*{producer}" class="w-full rounded-lg px-3 py-2">
+				</div>
+			</div>
+
+			<!-- Synopsis -->
+			<div>
+				<label for="synopsis" class="block text-sm font-medium mb-1">Synopsis<span
+            style="color: var(--accent)">*</span></label>
+				<textarea maxlength="512" id="synopsis" name="synopsis" class="w-full rounded-lg px-3 py-2 h-28"
+					th:field="*{synopsis}"></textarea>
+			</div>
+
+			<!-- Poster & Trailer -->
+			<div class="grid md:grid-cols-2 gap-4">
+				<div>
+					<label for="trailerPicUrl" class="block text-sm font-medium mb-1">Movie Poster URL<span
+              style="color: var(--accent)">*</span></label>
+					<input id="trailerPicUrl" name="trailerPicUrl" th:field="*{trailerPicUrl}"
+						class="w-full rounded-lg px-3 py-2">
+				</div>
+				<div>
+					<label for="trailerVidUrl" class="block text-sm font-medium mb-1">Trailer URL<span
+              style="color: var(--accent)">*</span></label>
+					<input id="trailerVidUrl" name="trailerVidUrl" th:field="*{trailerVidUrl}"
+						class="w-full rounded-lg px-3 py-2">
+				</div>
+			</div>
+
+			<div class="flex justify-end gap-2">
+				<button class="px-6 py-2 rounded-lg btn" type="submit">
+					Save Movie Changes
+				</button>
+			</div>
+		</form>
+
+		<!-- Movie info -->
+    <div class="flex flex-col items-center">
+      <div class="flex gap-6 items-start w-full">
+        <div class="flex-col items-center w-[33%]">
+          <!-- Poster -->
+          <img th:src="${movie.trailerPicUrl}" alt="Movie Poster" class="rounded-lg shadow-lg aspect-[2/3] object-cover">
+        </div>
+
+        <!-- Trailer -->
+        <iframe class="aspect-video w-[60%] rounded-lg" th:src="${movie.trailerVidUrl}" title="Movie Trailer"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+        </iframe>
+
+        <!-- Movie Details -->
+        <div class="w-[33%]">
+          <h1 class="text-xl font-semibold mb-2">Details</h1>
+          <div class="flex flex-col gap-y-2">
+            <div>
+              <p class="mb-1">
+                <span class="font-semibold">Runtime: </span>
+                <span th:text="${movie.runtimeString}">1h 23m</span>
+              </p>
+              <p class="mb-1">
+                <span class="font-semibold">MPAA Rating: </span>
+                <span th:text="${movie.mpaaRating.toValue()}">PG-13</span>
+              </p>
+            </div>
+            <div>
+              <p class="mb-1" th:if="${movie.producer != null && !movie.producer.isEmpty()}">
+                <span class="font-semibold">Producer: </span>
+                <span th:text="${movie.producer}">John Doe</span>
+              </p>
+              <p class="mb-1" th:if="${movie.director != null && !movie.director.isEmpty()}">
+                <span class="font-semibold">Director: </span>
+                <span th:text="${movie.director}">Jane Smith</span>
+              </p>
+            </div>
+            <p class="mb-1">
+              <span class="font-semibold">Genres: </span>
+              <span th:text="${movie.getFmtGenresList()}">PG-13</span>
+            </p>
+            <p class="mb-1">
+              <span class="font-semibold">Cast: </span>
+              <span th:text="${movie.getFmtCastList()}">PG-13</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synopsis -->
+      <div class="w-[80%] my-4">
+        <h2 class="text-xl font-semibold mb-2">Synopsis</h2>
+        <p class="mb-1" th:text="${movie.synopsis}">Synopsis goes here...</p>
+      </div>
+    </div>
+
+    <!-- ADMIN: Movie Stats -->
+    <div sec:authorize="hasRole('ROLE_ADMIN')" th:if="${movie.stats != null}"  class="panel rounded-lg p-4 flex-1 shadow">
+      <h3 class="text-lg font-semibold mb-3">Analytics</h3>
+      <div class="flex flex-col text-m lg:flex-row gap-6 items-center">
+        <!-- Left column: Ticket age distribution chart -->
+        <div class="flex-1 flex flex-col items-center justify-center w-[50%]">
+          <span class="font-medium text-sm mb-3">Ticket Age Distribution</span>
+          <div class="flex flex-col items-center gap-3 w-[40%]">
+            <canvas id="ticketAgeChart" width="150" height="150"></canvas>
+            <!-- Individual percents listed in case pie chart doesnt work -->
+            <div class="text-sm grid grid-cols-3 gap-x-6 w-full text-center">
+              <div class="space-y-1">
+                <div class="w-3 h-3 rounded-full bg-[#60A5FA] mx-auto"></div>
+                <div>Child</div>
+                <div
+                  th:text="${T(java.lang.String).format('%.1f%%', movie.stats.percentChildTix * 100)}">
+                  0.0%</div>
+              </div>
+              <div class="space-y-1">
+                <div class="w-3 h-3 rounded-full bg-[#34D399] mx-auto"></div>
+                <div>Adult</div>
+                <div
+                  th:text="${T(java.lang.String).format('%.1f%%', movie.stats.percentAdultTix * 100)}">
+                  0.0%</div>
+              </div>
+              <div class="space-y-1">
+                <div class="w-3 h-3 rounded-full bg-[#FBBF24] mx-auto"></div>
+                <div>Senior</div>
+                <div
+                  th:text="${T(java.lang.String).format('%.1f%%', movie.stats.percentSeniorTix * 100)}">
+                  0.0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Basic stats -->
+        <div class="space-y-3 w-[50%]">
+          <div>
+            <span class="font-medium">Average Revenue/Booking:</span>
+            <span
+                th:text="${T(java.lang.String).format('$%.2f', movie.stats.avgRevPerBooking)}">0.00</span>
+          </div>
+          <div>
+            <span class="font-medium">Average Revenue/Showing:</span>
+            <span
+                th:text="${T(java.lang.String).format('$%.2f', movie.stats.avgRevPerShowing)}">0.00</span>
+          </div>
+          <div>
+            <span class="font-medium">Total Revenue:</span>
+            <span th:text="${T(java.lang.String).format('$%.2f', movie.stats.totalRevenue)}">0.00</span>
+          </div>
+          <div>
+            <span class="font-medium">Total Bookings:</span>
+            <span th:text="${movie.stats.totalBookings}">0</span>
+          </div>
+          <div>
+            <span class="font-medium">Average Showing Fill:</span>
+            <span
+                th:text="${T(java.lang.String).format('%.1f%%', movie.stats.avgFillPercent * 100)}">0.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+		<!-- Showings (public view with booking links) -->
+		<div class="panel rounded-lg p-4 shadow space-y-4" id="showings">
+			<h3 class="text-lg font-semibold">Showings</h3>
+
+			<!-- Empty state: no showings -->
+			<div th:if="${showings == null or showings.isEmpty()}" class="text-center py-6">
+				<p class="text-sm muted">No upcoming showings are scheduled for this movie.</p>
+			</div>
+
+			<ul class="space-y-3" th:if="${showings != null and !showings.isEmpty()}">
+				<li th:each="showing : ${showings}" class="inner-panel rounded-lg p-3 shadow">
+					<div class="flex flex-wrap items-center gap-3 justify-between">
+						<div class="flex-1">
+							<div class="text-sm">
+								<span class="font-medium"
+									th:text="${#temporals.format(showing.showtime.getStart(),'MMM d, yyyy • h:mm a')}">Date/Time</span>
+								<span class="muted" th:text="' – ' + ${showing.auditorium.name}"> – Auditorium
+									1</span>
+							</div>
+
+							<!-- ADMIN: showing stats -->
+							<div sec:authorize="hasRole('ROLE_ADMIN')" th:if="${showing.stats != null}"
+								class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-1 text-xs muted">
+								<div>
+									<span class="font-medium">Revenue:</span>
+									<span
+										th:text="${T(java.lang.String).format('$%.2f', showing.stats.totalRevenue)}">$0.00</span>
+								</div>
+								<div>
+									<span class="font-medium">Fill:</span>
+									<span
+										th:text="${T(java.lang.String).format('%.1f%%', showing.stats.fillPercent * 100)}">0.0%</span>
+								</div>
+								<div>
+									<span class="font-medium">Seats Left:</span>
+									<span th:text="${showing.stats.seatsLeft}">0</span>
+								</div>
+								<div>
+									<span class="font-medium">Bookings:</span>
+									<span th:text="${showing.stats.bookingsMade}">0</span>
+								</div>
+							</div>
+						</div>
+
+						<div class="flex gap-2">
+							<!-- Book button for everyone -->
+							<a class="px-3 py-1 rounded-lg btn"
+								th:href="@{/booking/new(showingId=${showing.id})}">Book</a>
+
+							<!-- ADMIN: delete showing -->
+							<form sec:authorize="hasRole('ROLE_ADMIN')"
+								th:action="@{/api/admin/movie/showing/delete(movieId=${param.movieId})}" method="post"
+								onsubmit="return confirm('Delete this showing?');">
+								<input type="hidden" name="showingId" th:value="${showing.id}">
+								<button class="px-3 py-1 rounded-lg btn btn-danger" type="submit">Delete</button>
+							</form>
+						</div>
+					</div>
+				</li>
+			</ul>
+
+			<!-- ADMIN: Inline add new showing -->
+			<div sec:authorize="hasRole('ROLE_ADMIN')">
+				<button id="addShowingBtn" onclick="toggleAddShowing()" class="px-4 py-2 rounded-lg btn">Create New Showing</button>
+
+				<form th:object="${newShowing}" id="addShowingForm"
+					class="mt-3 panel rounded-lg p-4 space-y-3 shadow hidden"
+					th:action="@{/api/admin/movie/showing/new(movieId=${param.movieId})}" method="post">
+					<input type="hidden" name="movieId" th:value="${movie.id}">
+					<div class="grid md:grid-cols-3 gap-4">
+						<div>
+							<label class="block text-sm font-medium mb-1">Auditorium<span
+                  style="color: var(--accent)">*</span>
+								<select th:field="*{auditorium}" name="auditorium" id="auditorium"
+									class="w-full rounded-lg px-3 py-2 dropdown" required>
+									<option th:each="a : ${availableAuditoriums}" th:value="${a.id}"
+										th:text="${a.name + ' (' + a.capacity + ' seats)'}">
+										Auditorium 1 (100 seats)
+									</option>
+								</select>
+							</label>
+						</div>
+						<div>
+							<div class="grid grid-cols-2 gap-2">
+								<label for="showingStart" class="block mb-1 text-sm font-medium">Start Date<span
+                    style="color: var(--accent)">*</span>
+									<input type="date" name="startDateDisplay" id="showingStart"
+										class="w-full rounded-lg px-3 py-2" required>
+								</label>
+								<label for="showingStartTime" class="block mb-1 text-sm font-medium">Start Time<span
+                    style="color: var(--accent)">*</span>
+									<input type="time" name="startTime" id="showingStartTime"
+										class="w-full rounded-lg px-3 py-2">
+								</label>
+							</div>
+							<input type="hidden" th:field="*{showtime.start}" id="showingStartHidden">
+						</div>
+						<div>
+							<div class="grid grid-cols-2 gap-2">
+								<label for="showingEnd" class="block text-sm font-medium mb-1">End Date<span
+                    style="color: var(--accent)">*</span>
+									<input type="date" name="endDateDisplay" id="showingEnd"
+										class="w-full rounded-lg px-3 py-2" required>
+								</label>
+								<label for="showingEndTime" class="block text-sm font-medium mb-1">End Time<span
+                    style="color: var(--accent)">*</span>
+									<input type="time" name="endTime" id="showingEndTime"
+										class="w-full rounded-lg px-3 py-2">
+								</label>
+							</div>
+							<input type="hidden" th:field="*{showtime.end}" id="showingEndHidden">
+						</div>
+					</div>
+					<div class="grid md:grid-cols-3 gap-4">
+						<div>
+							<label for="cPrice" class="block text-sm font-medium mb-1">Child Price<span
+                  style="color: var(--accent)">*</span>
+								<input id="cPrice" th:field="*{prices.child}" type="number" step="0.01" min="0"
+									name="cPrice" class="w-full rounded-lg px-3 py-2" required>
+							</label>
+						</div>
+						<div>
+							<label for="aPrice" class="block text-sm font-medium mb-1">Adult Price<span
+                  style="color: var(--accent)">*</span>
+								<input id="aPrice" th:field="*{prices.adult}" type="number" step="0.01" min="0"
+									name="aPrice" class="w-full rounded-lg px-3 py-2" required>
+							</label>
+						</div>
+						<div>
+							<label for="sPrice" class="block text-sm font-medium mb-1">Senior Price<span
+                  style="color: var(--accent)">*</span>
+								<input id="sPrice" th:field="*{prices.senior}" type="number" step="0.01" min="0"
+									name="sPrice" class="w-full rounded-lg px-3 py-2" required>
+							</label>
+						</div>
+					</div>
+					<div class="flex justify-end gap-2">
+						<!-- <button type="button" onclick="toggleAddShowing()" class="px-6 py-2 rounded-lg btn-danger">
+							Cancel
+						</button> -->
+						<button class="px-6 py-2 rounded-lg btn" type="submit">Post
+							Showing</button>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<!-- Reviews -->
+		<div class="space-y-4" id="reviews">
+			<div class="panel rounded-lg p-4 shadow space-y-4">
+				<h3 th:if="${numRatings > 0}" class="text-lg font-semibold mb-4">Reviews (<span
+						th:text="${numRatings}">0</span>) | Average: <span th:text="${avgRating}">2.5</span></h3>
+				<h3 th:if="${numRatings == 0}" class="text-lg font-semibold mb-4">Reviews</h3>
+
+				<!-- Write review (signed-in users only) -->
+				<form th:object="${newReview}" th:if="${user != null and authoredReview == null}"
+					th:action="@{/api/movie/review/new(movieId=${param.movieId})}" method="post" class="mb-6 space-y-4 shadow p-4">
+					<div class="flex items-center gap-3">
+						<div class="flex flex-col">
+							<label for="reviewRating" class="flex-col block text-sm font-medium mb-1">Rating<span
+                  style="color: var(--accent)">*</span></label>
+							<input id="reviewRating" th:field="*{rating}" type="number" name="rating" min="1" max="5"
+								step="0.5" class="w-28 rounded-lg px-2 py-1" required>
+						</div>
+					</div>
+					<label for="reviewText" class="block text-sm font-medium mb-1">Review
+						<textarea id="reviewText" name="review" maxlength="512"
+							placeholder="Optional text (max 512 chars)" class="w-full rounded-lg px-3 py-2 h-24"
+							th:field="*{text}"></textarea>
+					</label>
+					<button class="px-4 py-2 rounded-lg btn" type="submit">Post
+						Review</button>
+				</form>
+
+				<!-- Reviews list -->
+				<div class="space-y-4">
+					<!-- No reviews message -->
+					<div th:if="${(authoredReview == null) and (nonAuthoredReviews == null or nonAuthoredReviews.isEmpty())}"
+						class="text-center py-6">
+						<p class="text-sm muted">No reviews yet. Be the first to review this movie!</p>
+					</div>
+
+					<!-- The current user's review (signed-in users only) -->
+					<div th:if="${user != null and authoredReview != null}"
+						class="inner-panel rounded-lg p-3 shadow mb-6 space-y-3">
+						<div class="flex items-start justify-between">
+							<div>
+								<h4 class="font-semibold">Your Review</h4>
+							</div>
+
+							<!-- USER: delete own review-->
+							<form th:action="@{/api/movie/review/delete(movieId=${param.movieId})}" method="post"
+								onsubmit="return confirm('Delete this review?');">
+								<input type="hidden" name="reviewId" th:value="${authoredReview.id}">
+								<button class="px-3 py-1 rounded-lg btn btn-danger" type="submit">Delete</button>
+							</form>
+						</div>
+
+						<!-- USER: edit own review-->
+						<form class="space-y-2" th:object="${authoredReview}"
+							th:action="@{/api/movie/review/edit(movieId=${param.movieId})}" method="post">
+							<input type="hidden" name="reviewId" th:value="${authoredReview.id}">
+							<div class="flex items-center gap-2">
+								<div class="flex flex-col">
+									<label for="ownReviewRating" class="block text-sm font-medium mb-1">Rating<span
+                      style="color: var(--accent)">*</span></label>
+									<input id="ownReviewRating" th:field="*{rating}" type="number" step="0.5" min="1"
+										max="5" name="newRating" class="w-24 rounded-lg px-2 py-1">
+								</div>
+							</div>
+              <div>
+                <label for="ownReviewText" class="block text-sm font-medium mb-1">Review</label>
+                <p class="muted mb-2"><i>Clear to remove your text review.</i></p>
+                <textarea id="ownReviewText" th:field="*{text}" name="newReview" maxlength="512"
+                          class="w-full rounded-lg px-3 py-2 h-20"
+                          placeholder="Edit review text (leave empty to remove text)"></textarea>
+              </div>
+							<button class="px-3 py-1 rounded-lg btn" type="submit">Save Edit</button>
+						</form>
+					</div>
+
+					<!-- Non-authored reviews -->
+					<div th:each="review : ${nonAuthoredReviews}" class="inner-panel rounded-lg p-3 shadow">
+						<div class="flex items-start justify-between">
+							<div>
+								<h4 class="font-semibold" th:text="${review.author.name}">Author</h4>
+								<p class="text-sm muted" th:text="'Rating: ' + ${review.rating}">Rating</p>
+							</div>
+
+							<!-- ADMIN: delete any review. -->
+							<form sec:authorize="hasRole('ROLE_ADMIN')"
+								th:action="@{/api/movie/review/delete(movieId=${param.movieId})}" method="post"
+								onsubmit="return confirm('Delete this review?');">
+								<input type="hidden" name="reviewId" th:value="${review.id}">
+								<button class="px-3 py-1 rounded-lg btn btn-danger" type="submit">Delete</button>
+							</form>
+						</div>
+						<p class="text-sm mt-2" th:text="${review.text}">Review text</p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ADMIN: Promotions panel -->
+		<div sec:authorize="hasRole('ROLE_ADMIN')" class="panel rounded-lg p-6 mt-8 space-y-4" id="promos shadow">
+			<h3 class="text-lg font-semibold mb-2">Promotions</h3>
+
+			<!-- Existing promos -->
+			<div th:if="${promotions != null and !promotions.isEmpty()}" class="space-y-2">
+				<div th:each="promo : ${promotions}"
+					class="flex items-center justify-between inner-panel rounded-lg px-3 py-2 shadow">
+					<div class="text-sm flex-1">
+						<p class="font-medium" th:text="${promo.name}">Promo Name</p>
+						<p class="muted" th:text="|Code: ${promo.promoCode}|">Code</p>
+						<p class="muted" th:text="${promo.description}">Description</p>
+						<p class="muted"
+							th:text="'Valid ' + ${#temporals.format(promo.dateRange.start,'MMM d')} + '–' + ${#temporals.format(promo.dateRange.end,'MMM d')}">
+							Dates</p>
+
+						<!-- Promo stats -->
+						<div th:if="${promo.stats != null}" class="mt-2 grid grid-cols-3 gap-x-4 gap-y-1 text-xs muted">
+							<div>
+								<span class="font-medium">Revenue Generated:</span>
+								<span
+									th:text="${T(java.lang.String).format('$%.2f', promo.stats.revenueGenerated)}">$0.00</span>
+							</div>
+							<div>
+								<span class="font-medium">Usage Rate:</span>
+								<span
+									th:text="${T(java.lang.String).format('%.1f%%', promo.stats.percentUsing * 100)}">0.0%</span>
+							</div>
+							<div>
+								<span class="font-medium">Total Uses:</span>
+								<span th:text="${promo.stats.numUses}">0</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- End Promo -->
+					<form th:action="@{/api/admin/movie/promo/delete(movieId=${param.movieId})}" method="post"
+						onsubmit="return confirm('End this promotion?');">
+						<input type="hidden" name="promoId" th:value="${promo.id}">
+						<button class="px-3 py-1 rounded-lg btn btn-danger" type="submit">End
+							Promotion</button>
+					</form>
+				</div>
+			</div>
+
+			<!-- Empty state: no promotions -->
+			<div th:if="${promotions == null or promotions.isEmpty()}" class="text-center py-4">
+				<p class="text-sm muted">No active promotions for this movie.</p>
+			</div>
+
+			<!-- Create new promo -->
+      <button id="addPromoBtn" onclick="toggleAddPromo()" class="px-4 py-2 rounded-lg btn">Create New Promo</button>
+      <form th:object="${newPromo}" id="promoForm"
+            th:action="@{/api/admin/movie/promo/new(movieId=${param.movieId})}" method="post" class="space-y-3 hidden shadow p-4">
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="flex flex-col">
+            <label for="promoName" class="flex-col block text-sm font-medium mb-1">Name<span
+                style="color: var(--accent)">*</span></label>
+            <input id="promoName" name="name" th:field="*{name}" placeholder="Name"
+                   class="rounded-lg px-3 py-2" required maxlength="128">
+          </div>
+          <div class="flex flex-col">
+            <label for="promoCode" class="flex-col text-sm font-medium mb-1">Promo Code (Case
+              Sensitive)<span
+                  style="color: var(--accent)">*</span></label>
+            <input id="promoCode" name="promoCode" th:field="*{promoCode}"
+                   placeholder="Code (Case Sensitive)" class="rounded-lg px-3 py-2" required maxlength="16">
+          </div>
+        </div>
+        <label for="promoDesc" class="block text-sm font-medium mb-1">Description<span
+            style="color: var(--accent)">*</span>
+          <textarea id="promoDesc" th:field="*{description}" name="desc" maxlength="512"
+                    placeholder="Description (for emails, max 512 chars)" class="w-full rounded-lg px-3 py-2 h-20"
+                    required></textarea>
+        </label>
+        <div class="grid md:grid-cols-3 gap-3">
+          <div>
+            <label for="promoType" class="block text-sm font-medium mb-1">Discount Type<span
+                style="color: var(--accent)">*</span>
+              <select th:field="*{discount.discountType}" name="type" id="promoType"
+                      class="w-full rounded-lg px-3 py-2 dropdown" required>
+                <option
+                    th:each="discountType : ${T(com.csci4050.csci_cinemas.model.data.embeddable.DiscountType).values()}"
+                    th:value="${discountType}" th:text="${discountType.toValue()}"></option>
+              </select>
+            </label>
+          </div>
+          <div>
+            <label for="cAmt" class="block text-sm font-medium mb-1">Child Amount<span
+                style="color: var(--accent)">*</span>
+              <input id="cAmt" th:field="*{discount.childAmount}" type="number" min="0" step="0.01"
+                     name="cAmt" class="w-full rounded-lg px-3 py-2" required>
+            </label>
+          </div>
+          <div>
+            <label for="aAmt" class="block text-sm font-medium mb-1">Adult Amount<span
+                style="color: var(--accent)">*</span>
+              <input id="aAmt" th:field="*{discount.adultAmount}" type="number" min="0" step="0.01"
+                     name="aAmt" class="w-full rounded-lg px-3 py-2" required>
+            </label>
+          </div>
+          <div>
+            <label for="sAmt" class="block text-sm font-medium mb-1">Senior Amount<span
+                style="color: var(--accent)">*</span>
+              <input id="sAmt" th:field="*{discount.seniorAmount}" type="number" min="0" step="0.01"
+                     name="sAmt" class="w-full rounded-lg px-3 py-2" required>
+            </label>
+          </div>
+          <div>
+            <label for="promoStart" class="block text-sm font-medium mb-1">Start Date<span
+                style="color: var(--accent)">*</span>
+              <input th:field="*{dateRange.start}" id="promoStart" type="date" name="startDate"
+                     class="w-full rounded-lg px-3 py-2" required>
+            </label>
+          </div>
+          <div>
+            <label for="promoEnd" class="block text-sm font-medium mb-1">End Date<span
+                style="color: var(--accent)">*</span>
+              <input th:field="*{dateRange.end}" id="promoEnd" type="date" name="endDate"
+                     class="w-full rounded-lg px-3 py-2" required>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button class="px-6 py-2 rounded-lg btn mb-4" type="submit">
+            Publish Promotion
+          </button>
+        </div>
+      </form>
+		</div>
+	</main>
+
+	<!-- Footer -->
+	<div th:replace="~{web/fragments/footer :: footer}"></div>
+
+	<!-- Movie stats chart -->
+	<div sec:authorize="hasRole('ROLE_ADMIN')" th:if="${movie.stats != null}">
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<script th:inline="javascript">
+			(function () {
+				try {
+					const ctx = document.getElementById('ticketAgeChart');
+					if (!ctx) return;
+					const child = /*[[${movie.stats.percentChildTix}]]*/ 0;
+					const adult = /*[[${movie.stats.percentAdultTix}]]*/ 0;
+					const senior = /*[[${movie.stats.percentSeniorTix}]]*/ 0;
+
+					// Convert to percentages for display
+					const data = [child * 100, adult * 100, senior * 100];
+					new Chart(ctx.getContext('2d'), {
+						type: 'pie',
+						data: {
+							labels: ['Child', 'Adult', 'Senior'],
+							datasets: [{
+								data: data,
+								backgroundColor: ['#2D93AD', '#157145', '#FABC3C']
+							}]
+						},
+						options: {
+							plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }
+						}
+					});
+				} catch (e) {
+					console.warn('Ticket chart render failed', e);
+				}
+			})();
+		</script>
+	</div>
+
+	<!-- JS -->
+	<script>
+		// Toggle Edit Movie Form
+		function toggleEditMovie() {
+			const form = document.getElementById('movieEditForm');
+      const toggleBtn = document.getElementById('toggleEditBtn');
+			if (form) {
+				form.classList.toggle('hidden');
+        toggleBtn.textContent = toggleBtn.textContent === 'Edit Movie' ? 'Cancel' : 'Edit Movie';
+      }
+		}
+
+		// Toggle Add Showing Form
+		function toggleAddShowing() {
+			const form = document.getElementById('addShowingForm');
+      const toggleBtn = document.getElementById('addShowingBtn');
+      if (form) {
+				form.classList.toggle('hidden');
+        toggleBtn.textContent = toggleBtn.textContent === 'Create New Showing' ? 'Cancel' : 'Create New Showing';
+      }
+		}
+
+    // Toggle Add Promo Form
+    function toggleAddPromo() {
+      const form = document.getElementById('promoForm');
+      const toggleBtn = document.getElementById('addPromoBtn');
+      if (form) {
+        form.classList.toggle('hidden');
+        toggleBtn.textContent = toggleBtn.textContent === 'Create New Promo' ? 'Cancel' : 'Create New Promo';
+      }
+    }
+
+		// Genre multiselect dropdown
+		(function () {
+			const dropdownBtn = document.getElementById('genreDropdownBtn');
+			const dropdown = document.getElementById('genreDropdown');
+			const selectedText = document.getElementById('selectedGenresText');
+			const checkboxes = document.getElementsByClassName('genreBox');
+			const genresField = document.getElementById('genresField');
+
+			// Close dropdown when clicking outside
+			document.addEventListener('click', (e) => {
+				if (!dropdownBtn?.contains(e.target) && !dropdown?.contains(e.target)) {
+					dropdown?.classList.add('hidden');
+				}
+			});
+
+			// Toggle dropdown
+			dropdownBtn?.addEventListener('click', () => {
+				dropdown?.classList.toggle('hidden');
+			});
+
+			// Update selected text when checkboxes change
+			function updateSelectedText() {
+				const selected = Array.from(checkboxes)
+					.filter(cb => cb.checked)
+					.map(cb => cb.value);
+
+				selectedText.textContent = selected.length
+					? selected.join(', ')
+					: 'Select genres...';
+
+				const selectedAsEnums = selected.map(g => g.toUpperCase().replaceAll('-', ''));
+
+				// Update hidden field for form submission
+				genresField.value = selectedAsEnums.join(',');
+			}
+
+			Array.from(checkboxes).forEach(cb => {
+				cb.addEventListener('change', updateSelectedText);
+			});
+
+			updateSelectedText();
+		})();
+
+		// Date validation for new showing and new promotion
+		document.addEventListener('DOMContentLoaded', function () {
+			function setupDateValidation(startInput, endInput, form) {
+				if (!startInput || !endInput || !form) return;
+
+				// Clear custom validity on input
+				startInput.addEventListener('input', function () {
+					startInput.setCustomValidity('');
+				});
+				endInput.addEventListener('input', function () {
+					endInput.setCustomValidity('');
+				});
+
+				// Validate on form submit
+				form.addEventListener('submit', function (e) {
+					const today = new Date();
+					today.setHours(0, 0, 0, 0);
+
+					const startDate = new Date(startInput.value);
+          startDate.setHours(0, 0, 0, 0);
+					const endDate = new Date(endInput.value);
+
+					startInput.setCustomValidity('');
+					endInput.setCustomValidity('');
+
+					// Check if start date is in the past
+					if (startDate < today) {
+						startInput.setCustomValidity('Start date cannot be in the past.');
+						startInput.reportValidity();
+						e.preventDefault();
+						return false;
+					}
+
+					// Check if end date is in the past
+					if (endDate < today) {
+						endInput.setCustomValidity('End date cannot be in the past.');
+						endInput.reportValidity();
+						e.preventDefault();
+						return false;
+					}
+
+					// Check if start date is after end date
+					if (startDate > endDate) {
+						startInput.setCustomValidity('Start date cannot be later than end date.');
+						startInput.reportValidity();
+						e.preventDefault();
+						return false;
+					}
+
+					return true;
+				});
+			}
+
+			// New promotion form
+			const promoStart = document.getElementById('promoStart');
+			const promoEnd = document.getElementById('promoEnd');
+			const promoForm = document.getElementById('promoForm');
+			setupDateValidation(promoStart, promoEnd, promoForm);
+
+			// New showing form
+			const showingStart = document.getElementById('showingStart');
+			const showingEnd = document.getElementById('showingEnd');
+			const addShowingForm = document.getElementById('addShowingForm');
+			setupDateValidation(showingStart, showingEnd, addShowingForm);
+
+			// On submit, combine start/end date + time into hidden bound fields for TimeRange
+			if (addShowingForm) {
+				addShowingForm.addEventListener('submit', function () {
+					const sDateEl = document.getElementById('showingStart');
+					const sTimeEl = document.getElementById('showingStartTime');
+					const sHiddenEl = document.getElementById('showingStartHidden');
+					if (sDateEl && sHiddenEl) {
+						const dateStr = sDateEl.value; // yyyy-MM-dd
+						const timeStr = sTimeEl && sTimeEl.value ? sTimeEl.value : '00:00'; // HH:mm
+						if (dateStr) sHiddenEl.value = `${dateStr}T${timeStr}:00Z`;
+					}
+
+					const eDateEl = document.getElementById('showingEnd');
+					const eTimeEl = document.getElementById('showingEndTime');
+					const eHiddenEl = document.getElementById('showingEndHidden');
+					if (eDateEl && eHiddenEl) {
+						const dateStr = eDateEl.value; // yyyy-MM-dd
+						const timeStr = eTimeEl && eTimeEl.value ? eTimeEl.value : '00:00'; // HH:mm
+						if (dateStr) eHiddenEl.value = `${dateStr}T${timeStr}:00Z`;
+					}
+				});
+			}
+
+			// Update promo amount inputs based on type
+			(function () {
+				const promoType = document.getElementById('promoType');
+				if (!promoType) return;
+				const amtInputs = Array.from(document.querySelectorAll('input[name="cAmt"], input[name="aAmt"], input[name="sAmt"]'));
+
+				function applyMaxForType() {
+					const type = promoType.value;
+					if (type === 'percentage') {
+						amtInputs.forEach(i => {
+							i.setAttribute('max', '1');
+							i.setAttribute('step', '0.01');
+							i.setAttribute('placeholder', '0 - 1');
+						});
+					} else if (type === 'subtraction' || type === 'replacement') {
+						amtInputs.forEach(i => {
+							i.setAttribute('max', '9999.99');
+							i.setAttribute('step', '0.01');
+							i.setAttribute('placeholder', '0.00');
+						});
+					} else {
+						amtInputs.forEach(i => {
+							i.removeAttribute('max');
+						});
+					}
+				}
+
+				promoType.addEventListener('change', applyMaxForType);
+				applyMaxForType();
+			})();
+		});
+	</script>
+
+</body>
+
+</html>

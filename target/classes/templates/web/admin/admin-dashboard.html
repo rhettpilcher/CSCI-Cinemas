@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | CSCI Cinemas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/dark-theme.css">
+  <link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+  <!-- Main Content -->
+  <main class="flex-grow px-6 py-8">
+    <div class="max-w-5xl mx-auto">
+
+      <!-- Top navigation buttons -->
+      <div class="flex gap-4 mb-6 justify-center">
+        <a th:href="@{/admin/dashboard(view='users')}" th:classappend="${view} == 'users' ? ' btn-active' : ''"
+          class="px-4 py-2 rounded-lg btn">Manage Users</a>
+        <a th:href="@{/admin/dashboard(view='movie')}" th:classappend="${view} == 'movie' ? ' btn-active' : ''"
+          class="px-4 py-2 rounded-lg btn">Create Movie</a>
+        <a th:href="@{/admin/dashboard(view='analytics')}" th:classappend="${view} == 'analytics' ? ' btn-active' : ''"
+          class="px-4 py-2 rounded-lg btn">Cinema Analytics</a>
+        <a th:href="@{/admin/dashboard(view='auditoriums')}"
+          th:classappend="${view} == 'auditoriums' ? ' btn-active' : ''"
+          class="px-4 py-2 rounded-lg btn">Auditoriums</a>
+      </div>
+
+      <!-- Movie Management View -->
+      <div th:if="${view == 'movie'}" class="panel rounded-lg shadow p-6 mb-6">
+        <form th:object="${newMovie}" th:action="@{/api/admin/movie/new}" method="post" class="space-y-4">
+
+          <!-- Movie fields -->
+          <div class="space-y-4">
+
+            <!-- Title -->
+            <div>
+              <label for="title" class="block mb-1 text-sm font-medium">Title<span style="color: var(--accent)">*</span>
+              </label>
+              <input id="title" type="text" name="title" th:placeholder="Title" class="w-full rounded-lg px-3 py-2"
+                th:field="*{title}" required maxlength="64" />
+            </div>
+
+            <!-- Genres multiselect dropdown -->
+            <div>
+              <label for="genreDropdown" class="block mb-1 text-sm font-medium">Genres<span
+                  style="color: var(--accent)">*</span></label>
+              <div class="relative">
+                <button type="button" id="genreDropdownBtn"
+                  class="w-full text-left rounded-lg px-3 py-2 flex justify-between items-center dropdown">
+                  <span id="selectedGenresText">Select genres...</span>
+                  <span>▼</span>
+                </button>
+                <div id="genreDropdown"
+                  class="hidden absolute z-10 mt-1 w-full dropdown rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                  <div th:if="${movieGenres != null}" class="p-2 space-y-1">
+                    <label th:each="g : ${movieGenres}"
+                      class="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-lg dropdown-item">
+                      <input type="checkbox" class="genreBox" th:value="${g}"
+                        th:checked="${param.genres != null and #strings.contains(param.genres, g)}">
+                      <span th:text="${g}" class="select-none">Genre</span>
+                    </label>
+                  </div>
+                </div>
+                <input type="hidden" name="genres" id="genresField" th:field="*{genres}" required>
+              </div>
+            </div>
+
+            <!-- Cast -->
+            <div>
+              <label for="cast" class="block mb-1 text-sm font-medium">Cast<span
+                  style="color: var(--accent)">*</span></label>
+              <input id="cast" placeholder="John Doe, Jane Doe" name="castString" value=""
+                class="w-full border border-gray-300 rounded px-3 py-2">
+              <p class="text-xs muted mt-1">Delimit actor names with commas.</p>
+            </div>
+
+            <!-- Director -->
+            <div>
+              <label for="director" class="block mb-1 text-sm font-medium">Director<span
+                  style="color: var(--accent)">*</span></label>
+              <input id="director" type="text" name="director" th:placeholder="Director"
+                class="w-full rounded-lg px-3 py-2" th:field="*{director}" required maxlength="32"/>
+            </div>
+
+            <!-- Producer -->
+            <div>
+              <label for="producer" class="block mb-1 text-sm font-medium">Producer<span
+                  style="color: var(--accent)">*</span></label>
+              <input id="producer" type="text" name="producer" th:placeholder="Producer"
+                class="w-full rounded-lg px-3 py-2" th:field="*{producer}" maxlength="32" />
+            </div>
+
+            <!-- Movie Synopsis -->
+            <div>
+              <label for="synopsis" class="block mb-1 text-sm font-medium">Synopsis<span
+                  style="color: var(--accent)">*</span></label>
+              <textarea id="synopsis" name="synopsis" th:placeholder="Synopsis" class="w-full rounded-lg px-3 py-2 h-24"
+                th:field="*{synopsis}" maxlength="512" required></textarea>
+            </div>
+
+            <!-- MPAA Rating -->
+            <div>
+              <label for="mpaaRating" class="block mb-1 text-sm font-medium">MPAA Rating<span
+                  style="color: var(--accent)">*</span></label>
+              <select th:field="*{mpaaRating}" name="type" id="mpaaRating" class="w-full rounded-lg px-3 py-2 dropdown"
+                required>
+                <option th:each="r : ${T(com.csci4050.csci_cinemas.model.data.embeddable.MpaaRating).values()}"
+                  th:value="${r}" th:text="${r.toValue()}"></option>
+              </select>
+            </div>
+
+            <!-- Runtime -->
+            <div>
+              <label for="duration" class="block mb-1 text-sm font-medium">Duration<span
+                  class="text-red-500">*</span></label>
+              <input id="duration" type="number" name="duration" min="1" step="1" placeholder="1"
+                class="w-full border border-gray-400 rounded-lg px-3 py-2" th:field="*{minutesOfRuntime}" required />
+            </div>
+
+            <!-- Movie Poster URL -->
+            <div>
+              <label for="trailerPicUrl" class="block mb-1 text-sm font-medium">Movie Poster URL<span
+                  style="color: var(--accent)">*</span></label>
+              <input id="trailerPicUrl" type="url" name="trailerPicUrl" placeholder="Movie Poster URL"
+                class="w-full rounded-lg px-3 py-2" required />
+            </div>
+
+            <!-- Trailer URL -->
+            <div>
+              <label for="trailerVidUrl" class="block mb-1 text-sm font-medium">Trailer URL<span
+                  style="color: var(--accent)">*</span></label>
+              <input id="trailerVidUrl" type="url" name="trailerVidUrl" placeholder="Trailer URL"
+                class="w-full rounded-lg px-3 py-2" required />
+            </div>
+          </div>
+
+          <!-- Submission -->
+          <div class="flex justify-center mt-4">
+            <button type="submit" name="action" value="saveMovie" class="px-6 py-2 rounded-lg btn">Save New
+              Movie</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- User Management View -->
+      <div th:if="${view == 'users'}" class="panel rounded-lg shadow p-6 mb-6 flex flex-col sm:flex-row gap-6">
+
+        <!-- User list & search -->
+        <div class="flex-1 flex flex-col">
+          <form method="get" th:action="@{/admin/dashboard}" class="w-full flex gap-2 mb-2 items-center">
+            <input type="hidden" name="view" value="users" />
+            <label class="flex-1">
+              <input type="text" name="userQuery" th:value="${userQuery}" placeholder="Search User"
+                     class="w-full rounded-lg px-3 py-2" />
+            </label>
+            <button type="submit" class="px-3 py-2 rounded-lg btn whitespace-nowrap">
+              Search
+            </button>
+          </form>
+
+          <div th:if="${users == null or users.isEmpty()}" class="text-center py-6 flex-1">
+            <p class="text-xl font-semibold muted">No Results</p>
+          </div>
+
+          <div th:if="${users != null and !users.isEmpty()}" class="space-y-2 overflow-y-auto"
+               style="max-height: 400px;">
+            <form method="get" th:action="@{/admin/dashboard}" th:each="user : ${users}">
+              <input type="hidden" name="view" value="users" />
+              <input type="hidden" name="userQuery" th:value="${userQuery}" />
+              <button type="submit" name="selectedUserId" th:value="${user.id}"
+                class="w-full text-left px-3 py-2 rounded-lg btn" th:text="${user.name}">User
+                Name</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- User details -->
+        <div th:if="${selectedUser == null}" class="flex-1 space-y-3">
+          <p th:if="${selectedUser == null}" class="text-center font-semibold">No user selected!
+          </p>
+          <p th:if="${deletionSuccessful != null and deletionSuccessful == true}" class="text-center font-semibold">
+            Account deleted!</p>
+        </div>
+
+        <form th:if="${selectedUser != null}" th:object="${selectedUser}" th:action="@{/api/admin/account/edit}"
+          method="post" class="flex-1 space-y-3">
+          <input type="hidden" name="userId" th:value="${selectedUser.id}" />
+
+          <div>
+            <label for="um-name" class="block mb-1 text-sm font-medium">Name</label>
+            <input id="um-name" type="text" name="name" placeholder="Name" th:field="*{name}"
+              maxlength="64" class="w-full rounded-lg px-3 py-2" />
+          </div>
+
+          <div>
+            <label for="um-email" class="block mb-1 text-sm font-medium">Email</label>
+            <input id="um-email" type="email" name="email" placeholder="Email" th:field="*{emailAddress}"
+              class="w-full rounded-lg px-3 py-2 opacity-50 cursor-not-allowed" maxlength="64" disabled />
+          </div>
+
+          <div>
+            <label for="um-addr1" class="block mb-1 text-sm font-medium">Address Line 1</label>
+            <input id="um-addr1" type="text" name="address-line-1" placeholder="Address Line 1"
+              th:field="*{homeAddress.addressLine1}" class="w-full rounded-lg px-3 py-2" maxlength="64" />
+          </div>
+
+          <div>
+            <label for="um-addr2" class="block mb-1 text-sm font-medium">Address Line 2</label>
+            <input id="um-addr2" type="text" name="address-line-2" placeholder="Address Line 2"
+              th:field="*{homeAddress.addressLine2}" class="w-full rounded-lg px-3 py-2" maxlength="32" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="um-city" class="block mb-1 text-sm font-medium">City</label>
+              <input id="um-city" type="text" name="city" placeholder="City" th:field="*{homeAddress.city}"
+                class="w-full rounded-lg px-3 py-2" maxlength="32" />
+            </div>
+
+            <div>
+              <label for="um-state" class="block mb-1 text-sm font-medium">State</label>
+              <select id="um-state" name="state" th:field="*{homeAddress.state}"
+                class="w-full rounded-lg px-3 py-2 dropdown">
+                <option value="" disabled selected>Select a state...</option>
+                <option value="Alabama">Alabama</option>
+                <option value="Alaska">Alaska</option>
+                <option value="Arizona">Arizona</option>
+                <option value="Arkansas">Arkansas</option>
+                <option value="California">California</option>
+                <option value="Colorado">Colorado</option>
+                <option value="Connecticut">Connecticut</option>
+                <option value="Delaware">Delaware</option>
+                <option value="Florida">Florida</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Hawaii">Hawaii</option>
+                <option value="Idaho">Idaho</option>
+                <option value="Illinois">Illinois</option>
+                <option value="Indiana">Indiana</option>
+                <option value="Iowa">Iowa</option>
+                <option value="Kansas">Kansas</option>
+                <option value="Kentucky">Kentucky</option>
+                <option value="Louisiana">Louisiana</option>
+                <option value="Maine">Maine</option>
+                <option value="Maryland">Maryland</option>
+                <option value="Massachusetts">Massachusetts</option>
+                <option value="Michigan">Michigan</option>
+                <option value="Minnesota">Minnesota</option>
+                <option value="Mississippi">Mississippi</option>
+                <option value="Missouri">Missouri</option>
+                <option value="Montana">Montana</option>
+                <option value="Nebraska">Nebraska</option>
+                <option value="Nevada">Nevada</option>
+                <option value="New Hampshire">New Hampshire</option>
+                <option value="New Jersey">New Jersey</option>
+                <option value="New Mexico">New Mexico</option>
+                <option value="New York">New York</option>
+                <option value="North Carolina">North Carolina</option>
+                <option value="North Dakota">North Dakota</option>
+                <option value="Ohio">Ohio</option>
+                <option value="Oklahoma">Oklahoma</option>
+                <option value="Oregon">Oregon</option>
+                <option value="Pennsylvania">Pennsylvania</option>
+                <option value="Rhode Island">Rhode Island</option>
+                <option value="South Carolina">South Carolina</option>
+                <option value="South Dakota">South Dakota</option>
+                <option value="Tennessee">Tennessee</option>
+                <option value="Texas">Texas</option>
+                <option value="Utah">Utah</option>
+                <option value="Vermont">Vermont</option>
+                <option value="Virginia">Virginia</option>
+                <option value="Washington">Washington</option>
+                <option value="West Virginia">West Virginia</option>
+                <option value="Wisconsin">Wisconsin</option>
+                <option value="Wyoming">Wyoming</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="um-zip" class="block mb-1 text-sm font-medium">ZIP</label>
+              <input id="um-zip" type="number" min="00501" max="99950" name="zip" placeholder="ZIP" th:field="*{homeAddress.zipCode}"
+                class="w-full rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div>
+            <label for="um-phone" class="block mb-1 text-sm font-medium">Phone</label>
+            <input id="um-phone" type="text" name="phone" placeholder="Phone" th:field="*{phoneNumber}"
+              class="w-full rounded-lg px-3 py-2" maxlength="32" />
+          </div>
+
+          <div class="flex gap-4 items-center">
+            <label class="inline-flex items-center gap-2">
+              <input type="checkbox" name="promos" th:field="*{enrolledInPromos}" th:checked="*{enrolledInPromos}" />
+              <span>Receive Promotional Emails</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input type="checkbox" name="suspend" th:field="*{suspended}" th:checked="*{suspended}" />
+              <span>Suspend</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input type="checkbox" name="isAdmin"
+                th:checked="${selectedUser.role == T(com.csci4050.csci_cinemas.model.data.embeddable.UserRole).ADMIN}" />
+              <span>Admin</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-3 justify-center mt-4">
+            <button type="submit" name="action" value="saveUser" class="px-6 py-2 rounded-lg btn">Save Changes</button>
+            <button type="submit" name="action" value="deleteUser" class="px-6 py-2 rounded-lg btn-danger"
+              th:formaction="@{/api/admin/account/delete(userId=${selectedUser.id})}">Delete
+              User</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Analytics View -->
+      <div th:if="${view == 'analytics'}" class="panel shadow p-6 mb-6">
+        <div th:if="${cinemaStats != null}" class="space-y-6">
+
+          <!-- Cinema Section -->
+          <div class="inner-panel shadow rounded-lg p-6">
+            <h3 class="text-lg font-semibold mb-4 pb-2">Cinema</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center" th:text="${T(java.lang.String).format('$%.2f', cinemaStats.totalRevenue)}">$0.00</p>
+                  <p class="text-base font-semibold text-center">Total Revenue (Lifetime)</p>
+                </div>
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center" th:text="${cinemaStats.totalNumBookings}">0</p>
+                  <p class="text-base font-semibold text-center">Total Bookings (Lifetime)</p>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center"
+                    th:text="${T(java.lang.String).format('$%.2f', cinemaStats.revenueToDate)}">$0.00</p>
+                  <p class="text-base font-semibold text-center">Revenue to Date (This Year)</p>
+                </div>
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center" th:text="${cinemaStats.bookingsToDate}">0</p>
+                  <p class="text-base font-semibold text-center">Bookings to Date (This Year)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Section -->
+          <div class="inner-panel shadow rounded-lg p-6">
+            <h3 class="text-lg font-semibold mb-4 pb-2">Customer</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center"
+                     th:text="${T(java.lang.String).format('$%.2f', cinemaStats.avgLifetimeValue)}">$0.00</p>
+                  <p class="text-base font-semibold text-center">Avg Lifetime Value per User</p>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center"
+                     th:text="${T(java.lang.String).format('%.1f', cinemaStats.avgNumLifetimeBookings)}">0.0</p>
+                  <p class="text-base font-semibold text-center">Avg Lifetime Bookings per User</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Showing Section -->
+          <div class="inner-panel shadow rounded-lg p-6">
+            <h3 class="text-lg font-semibold mb-4 pb-2">Showing</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center"
+                     th:text="${T(java.lang.String).format('%.1f%%', cinemaStats.avgShowingFillPercent * 100)}">0.0%</p>
+                  <p class="text-base font-semibold text-center">Avg Fill Percent</p>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center"
+                     th:text="${T(java.lang.String).format('$%.2f', cinemaStats.avgRevenuePerShowing)}">$0.00</p>
+                  <p class="text-base font-semibold text-center">Avg Revenue per Showing</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking Section -->
+          <div class="inner-panel shadow rounded-lg p-6">
+            <h3 class="text-lg font-semibold mb-4 pb-2">Booking</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center"
+                     th:text="${T(java.lang.String).format('%.1f', cinemaStats.avgNumTixPerBooking)}">0.0</p>
+                  <p class="text-base font-semibold text-center">Avg Tickets per Booking</p>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="flex flex-col space-y-2">
+                  <p class="text-4xl font-bold text-center"
+                     th:text="${T(java.lang.String).format('$%.2f', cinemaStats.avgRevenuePerBooking)}">$0.00</p>
+                  <p class="text-base font-semibold text-center">Avg Revenue per Booking</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Building Management View -->
+      <div th:if="${view == 'auditoriums'}" class="panel rounded-lg shadow p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Left Side: Auditoriums list -->
+          <div>
+            <h3 class="text-lg font-semibold mb-3">Auditoriums</h3>
+            <div class="space-y-3">
+              <div th:each="a,iter : ${auditoriums}" class="rounded-lg">
+                <div class="flex items-center gap-3">
+                  <button type="button" class="aud-row-toggle flex-1 text-left px-3 py-2"
+                    th:attr="data-target='aud-body-' + ${iter.index}">
+                    <div class="flex items-center justify-between">
+                      <div class="font-medium" th:text="${a.name}">Auditorium Name</div>
+                      <div class="text-sm" th:text="${a.capacity} + ' seats'">100 seats</div>
+                    </div>
+                  </button>
+
+                  <!-- Auditorium Availability -->
+                  <form th:action="@{/api/admin/auditoriums/update}" method="post"
+                    class="flex items-center gap-2 auditorium-update-form" th:attr="data-form-id=${iter.index}">
+                    <input type="hidden" name="auditoriumId" th:value="${a.id}">
+                    <label class="inline-flex items-center gap-1 text-sm">
+                      <input th:name="isUnavailable" type="checkbox" class="availabilityCheckbox"
+                        th:checked="${!a.available}">
+                      <span>Unavailable</span>
+                    </label>
+                    <button type="submit" class="px-3 py-1 rounded-lg btn">Update</button>
+                  </form>
+
+                  <!-- Delete Auditorium -->
+                  <form th:action="@{/api/admin/auditoriums/delete}" method="post"
+                    onsubmit="return confirm('Delete this auditorium? All showings using it will be cancelled automatically.');">
+                    <input type="hidden" name="auditoriumId" th:value="${a.id}">
+                    <button type="submit" class="px-3 py-1 rounded-lg btn btn-danger">Delete</button>
+                  </form>
+                </div>
+
+                <!-- Expandable body to display seat map -->
+                <div class="px-4 pb-4 hidden" th:id="${'aud-body-' + iter.index}">
+                  <div class="mt-2 panel border rounded-lg p-4">
+                    <h4 class="text-sm font-semibold mb-3" th:text="${'Seat Map: ' + a.name}">Seat Map: Auditorium</h4>
+                    <div class="h-4 rounded-b-lg w-full inner-panel"></div>
+                    <p class="text-center text-xs mt-1 tracking-widest">SCREEN</p>
+
+                    <!-- Seat Map -->
+                    <div class="space-y-2 mt-5 text-center" th:if="${a.seats != null}">
+                      <div th:each="row : ${a.seats}" class="flex justify-center gap-2">
+                        <div th:each="seatLabel : ${row}">
+                          <span class="w-10 h-10 seat-token mx-1" th:text="${seatLabel}">A1</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Side: Create new auditorium -->
+          <div>
+            <h3 class="text-lg font-semibold mb-3">Create Auditorium</h3>
+            <form th:action="@{/api/admin/auditoriums/new}" method="post"
+              class="panel-outline rounded-lg shadow p-4 space-y-3" id="newAuditoriumForm">
+              <div>
+                <label class="block mb-1 text-sm font-medium" for="audName">Auditorium Name<span
+                    style="color: var(--accent)">*</span></label>
+                <input id="audName" type="text" required class="w-full rounded-lg px-3 py-2" maxlength="64"
+                  th:value="${newAuditorium.name}" placeholder="Auditorium Name">
+              </div>
+
+              <!-- Seat Map Setup -->
+              <label class="block mb-1 text-sm font-medium" for="audName">Seat Map</label>
+              <div id="seatBuilder" class="border rounded-lg p-3 space-y-2 panel-outline">
+                <div class="h-4 rounded-b-lg w-full inner-panel"></div>
+                <p class="text-center text-xs mt-1 tracking-widest">SCREEN</p>
+                <div id="rowsContainer" class="space-y-2 mt-4"></div>
+                <input type="hidden" name="newAuditoriumJson" id="newAuditoriumJson" />
+                <div class="flex items-center gap-4 mt-4">
+                  <div class="flex-col space-y-1">
+                    <button type="button" id="removeRowBtn" class="h-[20px] w-[20px] rounded-lg text-sm font-bold flex items-center justify-center btn btn-danger">-</button>
+                    <button type="button" id="addRowBtn" class="h-[20px] w-[20px] rounded-lg text-sm font-bold flex items-center justify-center btn">+</button>
+                  </div>
+                  <div class="flex-1 text-center text-xs">Capacity: <span id="capacityDisplay"
+                      class="font-medium">1</span></div>
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-lg btn">Create</button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{web/fragments/footer :: footer}"></div>
+
+  <script>
+    // Genre multiselect dropdown
+    (function () {
+      const dropdownBtn = document.getElementById('genreDropdownBtn');
+      const dropdown = document.getElementById('genreDropdown');
+      const selectedText = document.getElementById('selectedGenresText');
+      const checkboxes = document.getElementsByClassName('genreBox');
+      const genresField = document.getElementById('genresField');
+
+      if (!dropdownBtn || !dropdown || !selectedText || !genresField) return;
+
+      // Update selected text when checkboxes change
+      function updateSelectedText() {
+        const selected = Array.from(checkboxes)
+          .filter(cb => cb.checked)
+          .map(cb => cb.value);
+        selectedText.textContent = selected.length ? selected.join(', ') : 'Select genres...';
+
+        const selectedAsEnums = [];
+        for (const genre in selected.values()) {
+          selectedAsEnums.push(genre.toUpperCase().replaceAll("-", ""))
+        }
+
+        // Update hidden field for form submission
+        genresField.value = selectedAsEnums.join(',');
+
+        // Ensure at least one genre is selected
+        if (selected.length > 0) {
+          genresField.setCustomValidity('');
+        } else {
+          genresField.setCustomValidity('Please select at least one genre');
+        }
+      }
+
+      // Toggle dropdown
+      dropdownBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('hidden');
+      });
+
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!dropdownBtn.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+
+      // Update on change
+      Array.from(checkboxes).forEach(cb => cb.addEventListener('change', updateSelectedText));
+
+      // Initial setup
+      updateSelectedText();
+    })();
+
+    // Auditorium Seat Display & Availability Update
+    (function () {
+      const toggles = document.querySelectorAll('.aud-row-toggle');
+      toggles.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-target');
+          const bodyEl = document.getElementById(targetId);
+          if (!bodyEl) return;
+          bodyEl.classList.toggle('hidden');
+        });
+      });
+
+      // Individual form per auditorium
+      const updateForms = document.querySelectorAll('.auditorium-update-form');
+      updateForms.forEach(form => {
+        const checkbox = form.querySelector('.availabilityCheckbox');
+        form.addEventListener('submit', (e) => {
+          const hiddenAvailability = form.querySelector('input[name="isUnavailable"]');
+          hiddenAvailability.value = checkbox.checked ? 'true' : 'false';
+        });
+      });
+    })();
+
+    // Seat Layout for new auditorium
+    (function () {
+      const builder = document.getElementById('seatBuilder');
+      if (!builder) return;
+      const rowsContainer = document.getElementById('rowsContainer');
+      const addRowBtn = document.getElementById('addRowBtn');
+      const removeRowBtn = document.getElementById('removeRowBtn');
+      const capacityDisplay = document.getElementById('capacityDisplay');
+      const jsonField = document.getElementById('newAuditoriumJson');
+      const nameInput = document.getElementById('audName');
+
+
+      // Layout constraints
+      const MAX_ROWS = 3;
+      const MAX_SEATS_PER_ROW = 10;
+
+      let rows = [1];
+      const rowLetter = (i) => String.fromCharCode(65 + i);
+
+      function getSeatMap() {
+        // Returns a 2D array of seat labels
+        return rows.map((seatCount, rIdx) =>
+          Array.from({ length: seatCount }, (_, s) => rowLetter(rIdx) + (s + 1))
+        );
+      }
+
+      function updateJsonField() {
+        if (!jsonField) return;
+        const seatMap = getSeatMap();
+        const nameVal = (nameInput ? nameInput.value.trim() : '').substring(0, 64);
+        const auditoriumObj = {
+          name: nameVal,
+          seats: seatMap,
+        };
+        jsonField.value = JSON.stringify(auditoriumObj);
+        console.log('[DEBUG] newAuditoriumJson:', jsonField.value);
+      }
+
+      function render() {
+        rowsContainer.innerHTML = '';
+        let total = 0;
+
+        rows.forEach((seatCount, rIdx) => {
+          total += seatCount;
+          const rowWrap = document.createElement('div');
+          rowWrap.className = 'flex items-center gap-2';
+
+          // Adjust seat width
+          const seatFlex = document.createElement('div');
+          seatFlex.className = 'flex justify-center flex-1 overflow-x-auto';
+          const seatWidth = Math.max(24, Math.min(40, Math.floor(400 / Math.max(seatCount, 1))));
+          for (let s = 0; s < seatCount; s++) {
+            const seatLabel = rowLetter(rIdx) + (s + 1);
+            const span = document.createElement('span');
+            span.textContent = seatLabel;
+            span.className = `seat-token mx-1`;
+            span.style.width = seatWidth + 'px';
+            span.style.height = '40px';
+            seatFlex.appendChild(span);
+          }
+          rowWrap.appendChild(seatFlex);
+
+          // Plus & Minus seat controls
+          const seatControls = document.createElement('div');
+          seatControls.className = 'flex gap-1 w-[44px] items-end';
+
+          // Button size
+          const btnSize = '20px';
+
+          // Minus
+          const removeSeatBtn = document.createElement('button');
+          removeSeatBtn.type = 'button';
+          removeSeatBtn.textContent = '-';
+          removeSeatBtn.title = 'Remove Seat';
+          removeSeatBtn.className = 'rounded-lg text-sm font-bold flex items-center justify-center btn btn-danger';
+          removeSeatBtn.style.width = btnSize;
+          removeSeatBtn.style.height = btnSize;
+          removeSeatBtn.style.minWidth = btnSize;
+          removeSeatBtn.style.minHeight = btnSize;
+          removeSeatBtn.disabled = seatCount <= 1 && rIdx === 0;
+          if (!(rIdx === 0 && seatCount === 1)) {
+            removeSeatBtn.addEventListener('click', () => {
+              rows[rIdx] = rows[rIdx] - 1;
+              if (rows[rIdx] <= 0) {
+                if (rows.length > 1) {
+                  rows.splice(rIdx, 1);
+                } else {
+                  rows[rIdx] = 1;
+                }
+              }
+              render();
+            });
+            seatControls.appendChild(removeSeatBtn);
+          }
+
+          // Plus
+          const addSeatBtn = document.createElement('button');
+          addSeatBtn.type = 'button';
+          addSeatBtn.textContent = '+';
+          addSeatBtn.title = 'Add Seat';
+          addSeatBtn.className = 'rounded-lg text-sm font-bold flex items-center justify-center btn';
+          addSeatBtn.style.width = btnSize;
+          addSeatBtn.style.height = btnSize;
+          addSeatBtn.style.minWidth = btnSize;
+          addSeatBtn.style.minHeight = btnSize;
+          addSeatBtn.disabled = seatCount >= MAX_SEATS_PER_ROW;
+          addSeatBtn.addEventListener('click', () => {
+            if (rows[rIdx] < MAX_SEATS_PER_ROW) {
+              rows[rIdx] = rows[rIdx] + 1;
+              render();
+            }
+          });
+          seatControls.appendChild(addSeatBtn);
+
+          rowWrap.appendChild(seatControls);
+
+          rowsContainer.appendChild(rowWrap);
+        });
+
+        capacityDisplay.textContent = total;
+        addRowBtn.disabled = rows.length >= MAX_ROWS;
+        removeRowBtn.disabled = rows.length <= 1;
+        updateJsonField();
+      }
+
+      // Update seats field on submit
+      builder.closest('form').addEventListener('submit', (e) => {
+        updateJsonField();
+        if (!nameInput.value.trim()) {
+          e.preventDefault();
+          nameInput.reportValidity();
+          return;
+        }
+      });
+
+      // Update JSON when name changes
+      if (nameInput) {
+        nameInput.addEventListener('input', updateJsonField);
+      }
+
+      addRowBtn.addEventListener('click', () => {
+        if (rows.length < MAX_ROWS) {
+          rows.push(1);
+          render();
+        }
+      });
+      removeRowBtn.addEventListener('click', () => {
+        if (rows.length > 1) {
+          rows.pop();
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+
+</body>
+
+</html>

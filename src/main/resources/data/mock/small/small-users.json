@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Jeff Human Person",
+    "password": "@mAZ!ngp45sword",
+    "emailAddress": "humanperson@mailinator.com",
+    "phoneNumber": "7065751234",
+    "role": 0,
+    "enrolledInPromos": true,
+    "homeAddress": {
+      "addressLine1": "230 Salad Lane Rd",
+      "addressLine2": "",
+      "city": "Atlanta",
+      "state": "Texas",
+      "zipCode": "23079"
+    }
+  },
+  {
+    "name": "Bethany Bottom",
+    "password": "G00Dp@$sword",
+    "phoneNumber": "7703192834",
+    "emailAddress": "bethanyb@mailinator.com",
+    "role": 1,
+    "enrolledInPromos": false,
+    "homeAddress": {
+      "addressLine1": "1410 Stardew Way",
+      "addressLine2": "Unit 8",
+      "city": "Roswell",
+      "state": "New Mexico",
+      "zipCode": "77776"
+    }
+  },
+  {
+    "name": "Charles Smith",
+    "password": "p@55WOrd!",
+    "emailAddress": "csmith@mailinator.com",
+    "phoneNumber": "1234567890",
+    "role": 1,
+    "enrolledInPromos": false,
+    "homeAddress": {
+      "addressLine1": "651 Alocasia Ave",
+      "addressLine2": "",
+      "city": "Plant",
+      "state": "California",
+      "zipCode": "31675"
+    }
+  }
+]

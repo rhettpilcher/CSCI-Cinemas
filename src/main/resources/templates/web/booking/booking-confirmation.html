@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Select Booking Payment Method | CSCI Cinemas</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="/css/dark-theme.css">
+	<link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+	<!-- Navbar -->
+	<div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+	<main class="flex-grow px-6 py-8 max-w-3xl mx-auto">
+
+		<!-- Confirmation Message -->
+		<div class="panel rounded-lg shadow p-6 mb-6 text-center">
+			<h2 class="text-2xl font-bold mb-2">
+				Your booking for
+				<span th:text="${orderDetails.booking.showing.movie.title}">Movie Title</span>
+				on
+				<span
+					th:text="${#temporals.format(orderDetails.booking.showing.showtime.start, 'MMMM d, yyyy')}">Date</span>
+				at
+				<span th:text="${#temporals.format(orderDetails.booking.showing.showtime.start, 'h:mm a')}">Time</span>
+				is Confirmed!
+			</h2>
+			<p class="muted">A confirmation email has been sent to your registered email address.</p>
+		</div>
+
+		<!-- Order Breakdown -->
+		<div class="panel-inner rounded-lg shadow p-4 text-sm mb-6">
+			<h4 class="font-semibold mb-2">Order Summary</h4>
+
+			<!-- Ticket -->
+			<div th:if="${orderDetails.numChildTickets > 0}" class="flex items-start gap-12">
+				<span>Child × <span th:text="${orderDetails.numChildTickets}">0</span> @ $
+					<span
+						th:text="${#numbers.formatDecimal((orderDetails.numChildTickets > 0 ? (orderDetails.getChildTotal / orderDetails.numChildTickets) : 0.00), 1, 2)}">0.00</span>
+				</span>
+				<span class="ml-auto font-medium">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getChildTotal, 1, 2)}">0.00</span></span>
+			</div>
+			<div th:if="${orderDetails.numAdultTickets > 0}" class="flex items-start gap-12">
+				<span>Adult × <span th:text="${orderDetails.numAdultTickets}">0</span> @ $
+					<span
+						th:text="${#numbers.formatDecimal((orderDetails.numAdultTickets > 0 ? (orderDetails.getAdultTotal / orderDetails.numAdultTickets) : 0.00), 1, 2)}">0.00</span>
+				</span>
+				<span class="ml-auto font-medium">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getAdultTotal, 1, 2)}">0.00</span></span>
+			</div>
+			<div th:if="${orderDetails.numSeniorTickets > 0}" class="flex items-start gap-12">
+				<span>Senior × <span th:text="${orderDetails.numSeniorTickets}">0</span> @ $
+					<span
+						th:text="${#numbers.formatDecimal((orderDetails.numSeniorTickets > 0 ? (orderDetails.getSeniorTotal / orderDetails.numSeniorTickets) : 0.00), 1, 2)}">0.00</span>
+				</span>
+				<span class="ml-auto font-medium">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getSeniorTotal, 1, 2)}">0.00</span></span>
+			</div>
+
+			<!-- Before Discount Subtotal -->
+			<div class="flex items-start gap-12 border-t pt-2 font-medium"
+				th:if="${orderDetails.booking.wasPromotionUsed()}">
+				<span>Subtotal (Before Discount)</span>
+				<span class="ml-auto">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getSubTotalPreDiscount, 1, 2)}">0.00</span></span>
+			</div>
+
+			<!-- Promo -->
+			<div class="flex items-start gap-12 text-green-600" th:if="${orderDetails.booking.wasPromotionUsed()}">
+				<span>Promotion</span>
+				<span class="ml-auto">−$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getPromoDeduction, 1, 2)}">0.00</span></span>
+			</div>
+
+			<!-- Subtotal after promo -->
+			<div class="flex items-start gap-12 border-t pt-1 font-medium">
+				<span>Subtotal</span>
+				<span class="ml-auto">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getSubTotal, 1, 2)}">0.00</span></span>
+			</div>
+
+			<!-- Taxes -->
+			<div class="flex items-start gap-12">
+				<span>Tax (<span
+						th:text="${#numbers.formatDecimal(orderDetails.getTaxPercent * 100, 0, 2)}">0</span>%)</span>
+				<span class="ml-auto">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getTaxAmount, 1, 2)}">0.00</span></span>
+			</div>
+
+			<!-- Service Fees -->
+			<div class="flex items-start gap-12">
+				<span>Service Fee (<span
+						th:text="${#numbers.formatDecimal(orderDetails.getServiceFeePercent * 100, 0, 2)}">0</span>%)</span>
+				<span class="ml-auto">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getServiceFeeAmount, 1, 2)}">0.00</span></span>
+			</div>
+
+			<!-- Total -->
+			<div class="flex items-start gap-12 font-semibold border-t pt-2">
+				<span>Total</span>
+				<span class="ml-auto">$<span
+						th:text="${#numbers.formatDecimal(orderDetails.getTotal, 1, 2)}">0.00</span></span>
+			</div>
+		</div>
+		<div class="flex justify-center">
+			<a th:href="@{/}" class="px-8 py-3 btn rounded-lg">Return Home</a>
+		</div>
+	</main>
+
+	<!-- Footer -->
+	<div th:replace="~{web/fragments/footer :: footer}"></div>
+
+</body>
+
+</html>

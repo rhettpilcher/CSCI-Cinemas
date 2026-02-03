@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Profile | CSCI Cinemas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/dark-theme.css">
+  <link rel="icon" type="image/x-icon" href="/images/CSCI-Cinemas-Logo-(Red).ico">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div th:replace="~{web/fragments/navbar :: navbar}"></div>
+
+  <main class="flex-grow px-6 py-8">
+    <div class="max-w-3xl mx-auto">
+
+      <!-- Top navigation buttons -->
+      <div class="flex gap-4 mb-6 justify-center">
+        <a th:href="@{profile(view='profile')}" th:classappend="${view == 'profile' ? 'btn-active' : ''}"
+          class="px-4 py-2 rounded-lg btn">User Profile</a>
+        <a th:href="@{profile(view='history')}" th:classappend="${view == 'history' ? 'btn-active' : ''}"
+          class="px-4 py-2 rounded-lg btn">Order History</a>
+      </div>
+
+
+      <!-- User Profile View -->
+      <div th:if="${view == 'profile'}" id="account" class="space-y-6">
+        <form th:object="${user}" th:action="@{/api/account/edit(userId=${user.getId()})}" method="post">
+          <!-- User Info Container -->
+          <div class="panel rounded-lg shadow p-6 space-y-4">
+            <h3 class="text-lg font-semibold mb-2">Account</h3>
+            <h4><b>Sign In</b></h4>
+            <div>
+              <label for="email" class="block mb-1 text-sm font-medium">Email (Locked)<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="email" type="email" name="email" placeholder="Email (Locked)"
+                class="w-full rounded-lg px-3 py-2 opacity-50 cursor-not-allowed" disabled
+                th:placeholder="${user.getEmailAddress()}" th:field="*{emailAddress}" />
+            </div>
+
+            <div>
+              <a class="px-6 py-2 rounded-lg btn inline-block" href="/account/update-password">Change Password</a>
+            </div>
+
+            <h4><b>Personal Information</b></h4>
+            <div>
+              <label for="name" class="block mb-1 text-sm font-medium">Name<span style="color: var(--accent)">*</span>
+              </label>
+              <input id="name" type="text" name="name" th:placeholder="${user.getName()}" maxlength="64"
+                class="w-full rounded-lg px-3 py-2" th:field="*{name}" />
+            </div>
+
+            <div>
+              <label for="phone" class="block mb-1 text-sm font-medium">Phone<span style="color: var(--accent)">*</span>
+              </label>
+              <input id="phone" type="text" pattern="[0-9]{10,11}" name="phone"
+                th:placeholder="${user.getPhoneNumber()}" minlength="10" maxlength="11"
+                class="w-full rounded-lg px-3 py-2" th:field="*{phoneNumber}" />
+            </div>
+
+            <!-- Address -->
+            <h4><b>Home Address (Optional)</b></h4>
+            <p class="muted"><i>Clear all fields to remove your address.</i></p>
+            <div>
+              <label for="address-line-1" class="block mb-1 text-sm font-medium">Address Line 1<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="address-line-1" type="text" name="hLine1"
+                th:attr="placeholder=${#strings.isEmpty(user.homeAddress.addressLine1) ? 'Address Line 1' : user.homeAddress.addressLine1}"
+                maxlength="64" class="w-full border border-gray-400 rounded-lg px-3 py-2"
+                th:field="*{homeAddress.addressLine1}" />
+            </div>
+
+            <div>
+              <label for="address-line-2" class="block mb-1 text-sm font-medium">Address Line 2</label>
+              <input id="address-line-2" type="text" name="hLine2"
+                th:attr="placeholder=${#strings.isEmpty(user.homeAddress.addressLine2) ? 'Address Line 2 (Optional)' : user.homeAddress.addressLine2}"
+                maxlength="32" class="w-full rounded-lg px-3 py-2" th:field="*{homeAddress.addressLine2}" />
+            </div>
+
+            <div>
+              <label for="address-city" class="block mb-1 text-sm font-medium">City<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="address-city" type="text" name="hCity"
+                th:attr="placeholder=${#strings.isEmpty(user.homeAddress.city) ? 'City' : user.homeAddress.city}"
+                maxlength="32" class="w-full rounded-lg px-3 py-2" th:field="*{homeAddress.city}" />
+            </div>
+
+            <div>
+              <label for="address-state" class="block mb-1 text-sm font-medium">State<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <select id="address-state" name="hState" th:field="*{homeAddress.state}"
+                class="w-full rounded-lg px-3 py-2 dropdown">
+                <option value="" disabled selected>Select a state...</option>
+                <option value="">Empty</option>
+                <option value="Alabama">Alabama</option>
+                <option value="Alaska">Alaska</option>
+                <option value="Arizona">Arizona</option>
+                <option value="Arkansas">Arkansas</option>
+                <option value="California">California</option>
+                <option value="Colorado">Colorado</option>
+                <option value="Connecticut">Connecticut</option>
+                <option value="Delaware">Delaware</option>
+                <option value="Florida">Florida</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Hawaii">Hawaii</option>
+                <option value="Idaho">Idaho</option>
+                <option value="Illinois">Illinois</option>
+                <option value="Indiana">Indiana</option>
+                <option value="Iowa">Iowa</option>
+                <option value="Kansas">Kansas</option>
+                <option value="Kentucky">Kentucky</option>
+                <option value="Louisiana">Louisiana</option>
+                <option value="Maine">Maine</option>
+                <option value="Maryland">Maryland</option>
+                <option value="Massachusetts">Massachusetts</option>
+                <option value="Michigan">Michigan</option>
+                <option value="Minnesota">Minnesota</option>
+                <option value="Mississippi">Mississippi</option>
+                <option value="Missouri">Missouri</option>
+                <option value="Montana">Montana</option>
+                <option value="Nebraska">Nebraska</option>
+                <option value="Nevada">Nevada</option>
+                <option value="New Hampshire">New Hampshire</option>
+                <option value="New Jersey">New Jersey</option>
+                <option value="New Mexico">New Mexico</option>
+                <option value="New York">New York</option>
+                <option value="North Carolina">North Carolina</option>
+                <option value="North Dakota">North Dakota</option>
+                <option value="Ohio">Ohio</option>
+                <option value="Oklahoma">Oklahoma</option>
+                <option value="Oregon">Oregon</option>
+                <option value="Pennsylvania">Pennsylvania</option>
+                <option value="Rhode Island">Rhode Island</option>
+                <option value="South Carolina">South Carolina</option>
+                <option value="South Dakota">South Dakota</option>
+                <option value="Tennessee">Tennessee</option>
+                <option value="Texas">Texas</option>
+                <option value="Utah">Utah</option>
+                <option value="Vermont">Vermont</option>
+                <option value="Virginia">Virginia</option>
+                <option value="Washington">Washington</option>
+                <option value="West Virginia">West Virginia</option>
+                <option value="Wisconsin">Wisconsin</option>
+                <option value="Wyoming">Wyoming</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="address-zip" class="block mb-1 text-sm font-medium">ZIP Code<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="address-zip" name="hZip"
+                th:attr="placeholder=${#strings.isEmpty(user.homeAddress.zipCode) ? 'ZIP Code' : user.homeAddress.zipCode}"
+                type="number" min="00501" max="99950" class="w-full rounded-lg px-3 py-2"
+                th:field="*{homeAddress.zipCode}" />
+            </div>
+
+            <div class="w-full flex items-center gap-2">
+              <input id="enroll-in-promos" type="checkbox" th:field="*{enrolledInPromos}" />
+              <label for="enroll-in-promos" class="text-sm">Receive Promotional Emails</label>
+            </div>
+
+            <button type="submit" class="px-6 py-2 rounded-lg btn">Save Changes to Profile</button>
+          </div>
+        </form>
+
+        <!-- Payment Methods -->
+        <div class="panel rounded-lg shadow p-6 space-y-4" id="payment-methods">
+          <h3 class="text-lg font-semibold mb-2">Payment Methods</h3>
+
+          <!-- List existing cards -->
+          <div class="space-y-2">
+            <h4><b>Saved Payment Methods</b></h4>
+            <div th:if="${paymentMethods.size() == 0}" class="text-sm muted">No saved cards.</div>
+
+            <div th:if="${paymentMethods.size() > 0}" class="space-y-2">
+              <div th:each="card : ${paymentMethods}"
+                class="flex justify-between items-center inner-panel rounded-lg px-4 py-2">
+                <span th:text="|${card.getType().toString()} Card ending in ${card.getLastFourDigits()}|">Debit Card
+                  ending in 1234</span>
+                <div class="flex items-center justify-end gap-2">
+                  <span th:text="|Expires ${card.getFormattedExpirationDate()}|">Expires MM/YY</span>
+                  <form th:action="@{/api/account/payment-method/delete(cardId=${card.getId()})}" method="post"
+                    onsubmit="return confirm('Are you sure you want to remove this payment method?');">
+                    <button class="px-3 py-1 rounded-lg btn-danger" type="submit">Remove</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Only show add-card form if less than 3 cards -->
+          <h4><b>Add a Payment Method</b></h4>
+          <form th:if="${paymentMethods.size() < 3}" id="paymentMethodForm"
+            th:action="@{/api/account/payment-method/new(userId=${user.getId()})}" method="post" class="space-y-2 mt-4"
+            th:object="${newPaymentMethod}">
+
+            <div class="flex gap-2">
+              <div class="w-1/4">
+                <label for="pm-type" class="block mb-1 text-sm font-medium">Type<span
+                    style="color: var(--accent)">*</span>
+                </label>
+                <select id="pm-type" name="type" class="w-full rounded-lg px-3 py-2 dropdown" required>
+                  <option value="" disabled selected hidden>Card Type</option>
+                  <option value="DEBIT">Debit</option>
+                  <option value="CREDIT">Credit</option>
+                </select>
+              </div>
+
+              <div class="w-1/4">
+                <label for="pm-num" class="block mb-1 text-sm font-medium">Card Number<span
+                    style="color: var(--accent)">*</span>
+                </label>
+                <input id="pm-num" type="text" pattern="[0-9]*" name="number" placeholder="16 digits" minlength="13"
+                  maxlength="19" class="w-full rounded-lg px-3 py-2" required />
+              </div>
+
+              <div class="w-1/4">
+                <label for="pm-exp-month" class="block mb-1 text-sm font-medium">Expiration Month<span
+                    style="color: var(--accent)">*</span>
+                </label>
+                <input id="pm-exp-month" type="number" min="1" max="12" name="expirationMonth" placeholder="MM"
+                  class="w-full rounded-lg px-3 py-2" required />
+              </div>
+
+              <div class="w-1/4">
+                <label for="pm-exp-year" class="block mb-1 text-sm font-medium">Expiration Year<span
+                    style="color: var(--accent)">*</span>
+                </label>
+                <input id="pm-exp-year" type="number" min="2025" name="expirationYear" placeholder="YYYY"
+                  class="w-full rounded-lg px-3 py-2" required />
+              </div>
+            </div>
+
+            <div>
+              <label for="pm-add-line-1" class="block mb-1 text-sm font-medium">Address Line 1<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="pm-add-line-1" type="text" name="billingAddress.addressLine1" placeholder="Address Line 1"
+                class="w-full rounded-lg px-3 py-2" required />
+            </div>
+
+            <div>
+              <label for="pm-add-line-2" class="block mb-1 text-sm font-medium">Address Line 2
+              </label>
+              <input id="pm-add-line-2" type="text" name="billingAddress.addressLine2"
+                placeholder="Address Line 2 (Optional)" class="w-full rounded-lg px-3 py-2" />
+            </div>
+
+            <div>
+              <label for="pm-add-city" class="block mb-1 text-sm font-medium">City<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="pm-add-city" type="text" name="billingAddress.city" placeholder="City"
+                class="w-full rounded-lg px-3 py-2" required />
+            </div>
+
+            <div>
+              <label for="pm-add-state" class="block mb-1 text-sm font-medium">State<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <select id="pm-add-state" name="billingAddress.state" class="w-full rounded-lg px-3 py-2 dropdown"
+                required>
+                <option value="" disabled selected>Select a state...</option>
+                <option value="Alabama">Alabama</option>
+                <option value="Alaska">Alaska</option>
+                <option value="Arizona">Arizona</option>
+                <option value="Arkansas">Arkansas</option>
+                <option value="California">California</option>
+                <option value="Colorado">Colorado</option>
+                <option value="Connecticut">Connecticut</option>
+                <option value="Delaware">Delaware</option>
+                <option value="Florida">Florida</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Hawaii">Hawaii</option>
+                <option value="Idaho">Idaho</option>
+                <option value="Illinois">Illinois</option>
+                <option value="Indiana">Indiana</option>
+                <option value="Iowa">Iowa</option>
+                <option value="Kansas">Kansas</option>
+                <option value="Kentucky">Kentucky</option>
+                <option value="Louisiana">Louisiana</option>
+                <option value="Maine">Maine</option>
+                <option value="Maryland">Maryland</option>
+                <option value="Massachusetts">Massachusetts</option>
+                <option value="Michigan">Michigan</option>
+                <option value="Minnesota">Minnesota</option>
+                <option value="Mississippi">Mississippi</option>
+                <option value="Missouri">Missouri</option>
+                <option value="Montana">Montana</option>
+                <option value="Nebraska">Nebraska</option>
+                <option value="Nevada">Nevada</option>
+                <option value="New Hampshire">New Hampshire</option>
+                <option value="New Jersey">New Jersey</option>
+                <option value="New Mexico">New Mexico</option>
+                <option value="New York">New York</option>
+                <option value="North Carolina">North Carolina</option>
+                <option value="North Dakota">North Dakota</option>
+                <option value="Ohio">Ohio</option>
+                <option value="Oklahoma">Oklahoma</option>
+                <option value="Oregon">Oregon</option>
+                <option value="Pennsylvania">Pennsylvania</option>
+                <option value="Rhode Island">Rhode Island</option>
+                <option value="South Carolina">South Carolina</option>
+                <option value="South Dakota">South Dakota</option>
+                <option value="Tennessee">Tennessee</option>
+                <option value="Texas">Texas</option>
+                <option value="Utah">Utah</option>
+                <option value="Vermont">Vermont</option>
+                <option value="Virginia">Virginia</option>
+                <option value="Washington">Washington</option>
+                <option value="West Virginia">West Virginia</option>
+                <option value="Wisconsin">Wisconsin</option>
+                <option value="Wyoming">Wyoming</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="pm-add-zip" class="block mb-1 text-sm font-medium">ZIP Code<span
+                  style="color: var(--accent)">*</span>
+              </label>
+              <input id="pm-add-zip" type="number" min="00501" max="99950" name="billingAddress.zipCode"
+                placeholder="ZIP Code" class="w-full rounded-lg px-3 py-2" required />
+            </div>
+
+            <button type="submit" class="px-6 py-2 rounded-lg btn">Save New Payment
+              Method</button>
+          </form>
+
+          <p th:if="${paymentMethods.size() >= 3}" class="text-sm muted mt-2">Maximum 3 cards allowed.</p>
+        </div>
+
+      </div>
+
+      <!-- Order History View -->
+      <div th:if="${view == 'history'}" id="history-view" class="space-y-4">
+        <!-- No Orders -->
+        <div th:if="${orders == null or orders.isEmpty()}" class="panel rounded-lg shadow p-6 text-center">
+          <p class="text-sm muted">No orders found.</p>
+        </div>
+        <div th:each="order : ${orders}" class="panel rounded-lg shadow p-4 flex flex-col gap-4">
+          <div class="flex justify-between items-center">
+            <h4 class="font-semibold"
+              th:utext="'Booking #' + ${order.getBooking().getId()} + '<br>' + ${order.getMovieTitle()} + ' on ' + ${order.getShowingStartStr()}">
+              Booking #123456<br />Movie Title on 10/11/12 at 12:34pm</h4>
+            <span class="muted" th:text="${order.getBooking().getFmtdTransactionTimestamp()}">10/11/12 at
+              12:34am</span>
+          </div>
+          <div>
+            <p th:text="${order.getTotalNumTickets()} + ' Tickets | Seats ' + ${order.getSeatsStr()}"># Tickets | Seats
+              A1, B2, C3</p>
+            <ul class="pl-4">
+              <li th:text="|${order.getNumChildTickets()} Child: ${order.getChildTotalStr()}|">
+                1 Child: $12.34
+              </li>
+              <li th:text="|${order.getNumAdultTickets()} Adult: ${order.getAdultTotalStr()}|">
+                1 Adult: $12.34
+              </li>
+              <li th:text="|${order.getNumSeniorTickets()} Child: ${order.getSeniorTotalStr()}|">
+                1 Senior: $12.34
+              </li>
+            </ul>
+          </div>
+          <div class="flex justify-between items-center">
+            <div class="flex justify-left gap-4 text-sm">
+              <div th:if="${order.booking.promotionUsed}"
+                th:text="|Before Discount: ${order.getSubTotalPreDiscountStr()}|">Before Discount $12.34</div>
+              <div th:if="${order.getBooking.promotionUsed}" th:text="'Discount: ' + ${order.getPromoDeductionStr()}">
+                Discount: -$12.34</div>
+              <div th:text="|Subtotal: ${order.getSubTotalStr()}|">Subtotal: $12.34</div>
+              <div th:text="|Taxes & Fees: ${order.getTaxesFeesAmountStr()}|">Taxes & Fees: $12.34</div>
+            </div>
+            <div class="font-bold" th:text="|Total: ${order.getTotalStr()}|">Total: $12.34</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Delete Account -->
+      <div th:if="${view == 'profile'}" class="mt-8">
+        <form th:action="@{/api/account/delete}" method="post"
+          onsubmit="return confirm('Delete account? This action cannot be undone.');" class="text-center">
+          <button type="submit" class="px-6 py-2 rounded-lg btn-danger">Delete Account</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{web/fragments/footer :: footer}"></div>
+
+  <!-- Payment Method Form Validation -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const paymentForm = document.getElementById('paymentMethodForm');
+      if (!paymentForm) return;
+
+      const cardNumberInput = document.getElementById('pm-num');
+      const expMonthInput = document.getElementById('pm-exp-month');
+      const expYearInput = document.getElementById('pm-exp-year');
+
+      // Clear custom validity on input
+      cardNumberInput.addEventListener('input', function () {
+        cardNumberInput.setCustomValidity('');
+      });
+      expMonthInput.addEventListener('input', function () {
+        expMonthInput.setCustomValidity('');
+      });
+      expYearInput.addEventListener('input', function () {
+        expYearInput.setCustomValidity('');
+      });
+
+      paymentForm.addEventListener('submit', function (e) {
+
+        // Clear all custom validity
+        cardNumberInput.setCustomValidity('');
+        expMonthInput.setCustomValidity('');
+        expYearInput.setCustomValidity('');
+
+        // Validate card number
+        const cardNumber = cardNumberInput.value.replace(/\D/g, '');
+        if (cardNumber.length < 13 || cardNumber.length > 19) {
+          cardNumberInput.setCustomValidity('Card number must be between 13 and 19 digits.');
+          cardNumberInput.reportValidity();
+          e.preventDefault();
+          return false;
+        }
+
+         // Basic Luhn check for card number
+        const digits = cardNumber.replace(/\D/g, '');
+        let sum = 0;
+        let doubleDigit = false;
+
+        for (let i = digits.length - 1; i >= 0; i--) {
+            let digit = parseInt(digits[i]);
+            if (doubleDigit) {
+                digit *= 2;
+                if (digit > 9) digit -= 9;
+            }
+            sum += digit;
+            doubleDigit = !doubleDigit;
+        }
+
+        return sum % 10 === 0;
+
+        if (sum % 10 !== 0) {
+            cardInput.setCustomValidity('Invalid card number. Please check and try again.');
+            cardInput.reportValidity();
+            e.preventDefault();
+            return false;
+        }
+
+        // Get current date
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear();
+        const currentMonth = currentDate.getMonth() + 1;
+
+        // Get expiration values
+        const expMonth = parseInt(expMonthInput.value);
+        const expYear = parseInt(expYearInput.value);
+
+        // Check if card is expired
+        if (expYear === currentYear && expMonth < currentMonth) {
+          expMonthInput.setCustomValidity('This card has already expired.');
+          expMonthInput.reportValidity();
+          e.preventDefault();
+          return false;
+        }
+
+        return true;
+      });
+    });
+  </script>
+
+</body>
+
+</html>

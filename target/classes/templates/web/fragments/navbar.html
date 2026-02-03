@@ -1,0 +1,40 @@
+<!-- Navbar -->
+<nav th:fragment="navbar" class="navbar px-6 py-1 flex items-center gap-6 sticky top-0 z-10"
+     xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+  <!-- Left: Logo -->
+  <a th:href="@{/}" class="object-scale-down w-[12%]">
+    <img th:src="@{/images/CSCI-Cinemas-Wordmark-(Wide-White).svg}" alt="CSCI Cinemas"></a>
+
+  <!-- Right: Links & Buttons -->
+  <div class="flex items-center justify-between flex-1 gap-4">
+    <!-- Nav Links (Left side) -->
+    <div class="flex items-center gap-1">
+      <a th:href="@{/}"
+         class="px-3 py-2 rounded-lg text-base font-medium no-underline transition-colors hover:underline">Home</a>
+      <a th:href="@{/movies/browse}"
+         class="px-3 py-2 rounded-lg text-base font-medium no-underline transition-colors hover:underline">Browse</a>
+      <!-- Admin button (only for admin users) -->
+      <a sec:authorize="hasRole('ROLE_ADMIN')" th:href="@{/admin/dashboard}"
+         class="px-3 py-2 rounded-lg text-base font-medium no-underline transition-colors hover:underline">Admin Dashboard</a>
+    </div>
+
+    <!-- Profile Buttons (Right side) -->
+    <div class="flex items-center gap-4">
+      <!-- Profile button (only for logged-in users) -->
+      <div sec:authorize="isAuthenticated()" class="flex items-center gap-4">
+        <a th:href="@{/account/profile}" class="btn-danger px-3 py-2 rounded-lg">Profile</a>
+
+        <!-- Log out button -->
+        <form name="logoutForm" th:action="@{/api/account/logout}" method="post" class="inline">
+          <button type="submit" class="btn-danger px-3 py-2 rounded-lg">Log Out</button>
+        </form>
+      </div>
+
+      <!-- Sign in / Sign out / Log in button -->
+      <div sec:authorize="isAnonymous()">
+        <a th:href="@{/account/login}" class="btn-danger px-3 py-2 rounded-lg">Sign In</a>
+      </div>
+    </div>
+  </div>
+</nav>
